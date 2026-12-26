@@ -44,6 +44,7 @@ const open = new Set<number>();
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_APP_PLATFORM', 'tauri');
+  vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', 'test.apps.googleusercontent.com');
   const requests = new Map<number, { method: string; url: string }>();
   const bodies = new Map<number, string>();
   let rid = 0;

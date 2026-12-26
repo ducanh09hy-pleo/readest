@@ -47,7 +47,9 @@ android {
                         ?.substringAfter("=")?.trim()?.trim('"', '\'')?.takeIf { it.isNotEmpty() }
                 }
             ?: ""
-        applicationId = "com.bilingify.readest"
+        // Fork: only the installed ID changes. The namespace stays, since Tauri binds
+        // its native code to that Kotlin package.
+        applicationId = "vn.leoreader.app"
         minSdk = 26
         targetSdk = 36
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

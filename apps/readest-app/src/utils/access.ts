@@ -71,7 +71,7 @@ export const isCloudSyncInPlan = (plan: UserPlan, customizationPurchased: boolea
  * Every gate goes through {@link isCloudSyncAllowed}, so this flag is the
  * whole toggle.
  */
-export const CLOUD_SYNC_REQUIRES_PREMIUM = true;
+export const CLOUD_SYNC_REQUIRES_PREMIUM = false;
 
 /**
  * Whether third-party cloud sync is available for a plan. Falls back to the
@@ -225,7 +225,8 @@ export const isCustomTranslatorAllowed = (token: string | null | undefined): boo
  * premium on the same terms as custom translators: requests go straight from
  * the device, so this is a client-side gate.
  */
-export const isCustomTTSAllowed = isCustomTranslatorAllowed;
+// Fork: open to its one user, who brings their own key and needs no Readest account.
+export const isCustomTTSAllowed = (_token: string | null | undefined): boolean => true;
 
 export const STORAGE_QUOTA_GRACE_BYTES = 10 * 1024 * 1024; // 10 MB grace
 
