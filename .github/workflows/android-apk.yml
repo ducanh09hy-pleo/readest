@@ -67,7 +67,7 @@ jobs:
         run: |
           rm -rf src-tauri/gen/android
           pnpm tauri android init
-          pnpm tauri icon ../../data/icons/readest-book.png
+          pnpm tauri icon ../../data/icons/leo-reader.png
           git checkout .
 
       - name: set up signing

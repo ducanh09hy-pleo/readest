@@ -11,6 +11,8 @@ import { parseWebViewInfo } from '@/utils/ua';
 import { getAppVersion } from '@/utils/version';
 import { writeTextToClipboard } from '@/utils/clipboard';
 import { eventDispatcher } from '@/utils/event';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import LeoAbout from '@/leo/LeoAbout';
 import SupportLinks from './SupportLinks';
 import LegalLinks from './LegalLinks';
 import StoreRatingLink from './StoreRatingLink';
@@ -152,11 +154,12 @@ export const AboutWindow = () => {
     <Dialog
       id='about_window'
       isOpen={isOpen}
-      title={_('About Readest')}
+      title={LEO_MINIMAL ? _('About Leo Reader') : _('About Readest')}
       onClose={handleClose}
       boxClassName='sm:w-[480px]! sm:max-w-(--breakpoint-sm)! sm:h-auto'
     >
-      {isOpen && (
+      {isOpen && LEO_MINIMAL && <LeoAbout webView={browserInfo} />}
+      {isOpen && !LEO_MINIMAL && (
         <div className='about-content flex flex-col items-center justify-center gap-4 pb-10 sm:pb-0'>
           <div className='flex flex-1 flex-col items-center justify-end gap-2 px-8 py-2'>
             <div className='mb-2 mt-6'>

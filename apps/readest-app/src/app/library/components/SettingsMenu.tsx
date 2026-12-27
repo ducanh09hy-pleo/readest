@@ -534,7 +534,10 @@ const SettingsMenu: React.FC<SettingsMenuProps> = ({ onPullLibrary, setIsDropdow
         <MenuItem label={_('Upgrade to Readest Premium')} onClick={handleUpgrade} />
       )}
       {isWebAppPlatform() && <MenuItem label={_('Download Readest')} onClick={downloadReadest} />}
-      <MenuItem label={_('About Readest')} onClick={showAboutReadest} />
+      <MenuItem
+        label={LEO_MINIMAL ? _('About Leo Reader') : _('About Readest')}
+        onClick={showAboutReadest}
+      />
     </Menu>
   );
 };

@@ -50,6 +50,18 @@ describe('LeoSettingsPanel', () => {
     expect(useThemeStore.getState().readerThemeColor).toBe('leo-dopaper');
     expect(useThemeStore.getState().libraryThemeColor).toBe('leo-dopaper');
     expect(saved('backgroundTextureId')).toEqual(['leo-fibre']);
+    const call = saveViewSettings.mock.calls.find(([, , key]) => key === 'backgroundTextureId')!;
+    expect(call[5]).not.toBe(false);
+  });
+
+  it('restyles the page when only the font family changes', async () => {
+    render(<LeoSettingsPanel bookKey='' />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Lora' }));
+    });
+    const call = saveViewSettings.mock.calls.find(([, , key]) => key === 'serifFont')!;
+    expect(call[3]).toBe('Lora');
+    expect(call[5]).not.toBe(false);
   });
 
   it("goes back to the book's own font", async () => {

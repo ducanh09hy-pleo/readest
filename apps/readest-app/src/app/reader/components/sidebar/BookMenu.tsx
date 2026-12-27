@@ -423,7 +423,10 @@ const BookMenu: React.FC<BookMenuProps> = ({
       <MenuItem label={_('Reload Page')} shortcut='Shift+R' onClick={handleReloadPage} />
       <hr aria-hidden='true' className='border-base-200 my-1' />
       {isWebAppPlatform() && <MenuItem label={_('Download Readest')} onClick={downloadReadest} />}
-      <MenuItem label={_('About Readest')} onClick={showAboutReadest} />
+      <MenuItem
+        label={LEO_MINIMAL ? _('About Leo Reader') : _('About Readest')}
+        onClick={showAboutReadest}
+      />
     </Menu>
   );
 };

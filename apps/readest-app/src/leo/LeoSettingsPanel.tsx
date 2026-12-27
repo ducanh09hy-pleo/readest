@@ -1,13 +1,15 @@
 import clsx from 'clsx';
 import React, { useEffect, useRef, useState } from 'react';
-import { MdClose } from 'react-icons/md';
+import { MdClose, MdOutlineAddPhotoAlternate } from 'react-icons/md';
 import { useEnv } from '@/context/EnvContext';
 import { applyPageTurnAttributes } from '@/app/reader/hooks/useCapturedTurn';
 import { saveViewSettings } from '@/helpers/settings';
 import { useBackgroundTexture } from '@/hooks/useBackgroundTexture';
+import { useFileSelector } from '@/hooks/useFileSelector';
 import { useEinkMode } from '@/hooks/useEinkMode';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useBookDataStore } from '@/store/bookDataStore';
+import { useCustomTextureStore } from '@/store/customTextureStore';
 import { useDeviceControlStore } from '@/store/deviceStore';
 import { useReaderStore } from '@/store/readerStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -40,7 +42,9 @@ const FONTS = [
 ];
 const SLIDER_SAVE_DELAY_MS = 120;
 const PAGE_HEADER_PX = 44;
-const THEME_BEFORE_EINK_KEY = 'leoThemeBeforeEink';
+const PAPER_SIZE = '320px';
+const PHOTO_OPACITY = 0.3;
+const BEFORE_EINK_KEY = 'leoBeforeEink';
 
 type Tab = 'look' | 'page' | 'pdf';
 
@@ -173,6 +177,13 @@ const LeoSettingsPanel: React.FC<{ bookKey: string }> = ({ bookKey }) => {
   const { acquireBackKeyInterception, releaseBackKeyInterception } = useDeviceControlStore();
   const { applyBackgroundTexture } = useBackgroundTexture();
   const { applyEinkMode } = useEinkMode();
+  const { selectFiles } = useFileSelector(appService, _);
+  const {
+    textures: customTextures,
+    addTexture,
+    removeTexture,
+    saveCustomTextures,
+  } = useCustomTextureStore();
   const [tab, setTab] = useState<Tab>('look');
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -217,23 +228,55 @@ const LeoSettingsPanel: React.FC<{ bookKey: string }> = ({ bookKey }) => {
     if (view && current) applyPageTurnAttributes(view, current, !!bookData?.isFixedLayout);
   };
 
-  const applyTexture = async (textureId: string) => {
+  const applyTexture = async (textureId: string, opacity = 1, size = PAPER_SIZE) => {
     const texture = {
       backgroundTextureId: textureId,
-      backgroundOpacity: 1,
-      backgroundSize: '320px',
+      backgroundOpacity: opacity,
+      backgroundSize: size,
     };
     await save('backgroundOpacity', texture.backgroundOpacity, false);
     await save('backgroundSize', texture.backgroundSize, false);
-    await save('backgroundTextureId', texture.backgroundTextureId, false);
+    // Restyled: a page paints its own color until it knows there is a texture.
+    await save('backgroundTextureId', texture.backgroundTextureId);
     applyBackgroundTexture(envConfig, { ...viewSettings, ...texture });
+  };
+
+  // A photo lies over the theme's color, so changing the theme keeps it.
+  const photo = customTextures.find(
+    ({ id, deletedAt }) => id === viewSettings.backgroundTextureId && !deletedAt,
+  );
+  const dropPhoto = async () => {
+    if (!photo) return;
+    removeTexture(photo.id);
+    await saveCustomTextures(envConfig);
+    appService?.deleteImage(photo);
+  };
+  const pickPhoto = async () => {
+    const { files, error } = await selectFiles({ type: 'images', multiple: false });
+    const file = files[0];
+    if (error || !file) return;
+    const info = await appService?.importImage(file.path || file.file);
+    if (!info) return;
+    const added = addTexture(info.path, {
+      name: info.name,
+      contentId: info.contentId,
+      bundleDir: info.bundleDir,
+      byteSize: info.byteSize,
+    });
+    await saveCustomTextures(envConfig);
+    if (added.id !== photo?.id) await dropPhoto();
+    await applyTexture(added.id, photo ? viewSettings.backgroundOpacity : PHOTO_OPACITY, 'cover');
+  };
+  const removePhoto = async () => {
+    await applyTexture(LEO_THEME_TEXTURES[readerThemeColor] ?? 'none');
+    await dropPhoto();
   };
 
   // The library follows the reader, so one choice covers the whole app.
   const pickTheme = (name: string) => {
     setScopedThemeColor('library', name);
     setScopedThemeColor('reader', name);
-    applyTexture(LEO_THEME_TEXTURES[name] ?? 'none');
+    if (!photo) applyTexture(LEO_THEME_TEXTURES[name] ?? 'none');
   };
   const pickMode = (mode: ThemeMode) => {
     setScopedThemeMode('library', mode);
@@ -244,8 +287,10 @@ const LeoSettingsPanel: React.FC<{ bookKey: string }> = ({ bookKey }) => {
   const font = viewSettings.overrideFont && isSerifSlot ? viewSettings.serifFont : BOOK_FONT;
   const pickFont = async (name: string) => {
     if (name !== BOOK_FONT) {
-      await save('defaultFont', 'Serif', false);
-      await save('serifFont', name, false);
+      // Each one restyles the page: a save that changes nothing does not, and
+      // usually only the family is new.
+      await save('defaultFont', 'Serif');
+      await save('serifFont', name);
     }
     await save('overrideFont', name !== BOOK_FONT);
   };
@@ -313,6 +358,7 @@ const LeoSettingsPanel: React.FC<{ bookKey: string }> = ({ bookKey }) => {
   const pickEink = async (mode: 'off' | 'mono' | 'color') => {
     const isEink = mode !== 'off';
     const switched = isEink !== viewSettings.isEink;
+    const currentOpacity = viewSettings.backgroundOpacity;
     await save('isColorEink', mode === 'color');
     await save('isEink', isEink);
     getView(bookKey)?.renderer.toggleAttribute('eink', isEink);
@@ -321,13 +367,24 @@ const LeoSettingsPanel: React.FC<{ bookKey: string }> = ({ bookKey }) => {
     applyTurn();
     if (!switched) return;
     // E-ink reads best in plain black and white; the theme comes back after.
-    if (isEink) localStorage.setItem(THEME_BEFORE_EINK_KEY, readerThemeColor);
-    const name = isEink
-      ? 'contrast'
-      : (localStorage.getItem(THEME_BEFORE_EINK_KEY) ?? getDefaultThemeColor());
+    if (isEink) {
+      localStorage.setItem(
+        BEFORE_EINK_KEY,
+        JSON.stringify({ theme: readerThemeColor, photo: photo?.id, opacity: currentOpacity }),
+      );
+    }
+    const before = isEink
+      ? { theme: 'contrast' }
+      : (JSON.parse(localStorage.getItem(BEFORE_EINK_KEY) ?? '{}') as {
+          theme?: string;
+          photo?: string;
+          opacity?: number;
+        });
+    const name = before.theme ?? getDefaultThemeColor();
     setScopedThemeColor('library', name);
     setScopedThemeColor('reader', name);
-    await applyTexture(LEO_THEME_TEXTURES[name] ?? 'none');
+    if (!isEink && before.photo) await applyTexture(before.photo, before.opacity, 'cover');
+    else await applyTexture(LEO_THEME_TEXTURES[name] ?? 'none');
   };
 
   const leoThemes = themes.filter(({ name }) => name in LEO_THEME_TEXTURES);
@@ -436,7 +493,59 @@ const LeoSettingsPanel: React.FC<{ bookKey: string }> = ({ bookKey }) => {
                       </button>
                     );
                   })}
+                  <button
+                    type='button'
+                    aria-pressed={!!photo}
+                    disabled={viewSettings.isEink}
+                    onClick={pickPhoto}
+                    className='flex min-w-0 flex-col items-stretch gap-1.5 text-center text-xs font-medium'
+                  >
+                    <span
+                      className={clsx(
+                        'grid h-12 place-items-center rounded-[10px] bg-cover bg-center md:h-16',
+                        photo
+                          ? 'outline-primary outline-[2.5px] outline-offset-2'
+                          : 'outline-base-content/40 outline-1 -outline-offset-1 outline-dashed',
+                      )}
+                      style={{
+                        backgroundImage: photo?.blobUrl ? `url(${photo.blobUrl})` : undefined,
+                      }}
+                    >
+                      {!photo?.blobUrl && <MdOutlineAddPhotoAlternate size={22} />}
+                    </span>
+                    <span className='truncate'>{_('Your Photo')}</span>
+                  </button>
                 </div>
+                {photo && (
+                  <div className='flex flex-col'>
+                    <SliderRow
+                      label={_('Photo Strength')}
+                      min={5}
+                      max={80}
+                      step={5}
+                      value={Math.round(viewSettings.backgroundOpacity * 100)}
+                      format={(value) => `${value}%`}
+                      onSave={(value) => applyTexture(photo.id, value / 100, 'cover')}
+                    />
+                    <div className='grid grid-cols-2 gap-2'>
+                      {(
+                        [
+                          [_('Change Photo'), pickPhoto],
+                          [_('Remove Photo'), removePhoto],
+                        ] as const
+                      ).map(([label, onClick]) => (
+                        <button
+                          key={label}
+                          type='button'
+                          onClick={onClick}
+                          className='bg-base-300/60 eink-bordered min-h-11 rounded-[10px] px-3 text-sm font-medium'
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
               <div className='flex min-w-0 flex-col gap-2.5'>
                 <div
