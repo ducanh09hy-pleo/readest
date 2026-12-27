@@ -22,6 +22,7 @@ import { isTurnTaken } from '../utils/readerTurn';
 import { isDragPastPanEdge } from '../utils/turnGestureArena';
 import { hasReaderControlsOverlay, subscribeReaderOverlays } from '../utils/readerOverlay';
 import { useTouchInterceptor } from './useTouchInterceptor';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 export type ScrollSource = 'touch' | 'mouse';
 
@@ -871,10 +872,16 @@ export const usePagination = (
       const vx = Math.abs(deltaX / (deltaT || 1));
       if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 30 && vx > 0.2) {
         // Like Photos, the page turned to opens at 100% zoom. A swipe at the
-        // book's first or last page turns nowhere and keeps the zoom.
+        // book's first or last page turns nowhere and keeps the zoom. Leo
+        // Reader keeps it on every page.
         const view = viewRef.current;
         const forward = viewSettings?.rtl ? deltaX > 0 : deltaX < 0;
-        if (panning && view && !(forward ? view.renderer.atEnd : view.renderer.atStart)) {
+        if (
+          !LEO_MINIMAL &&
+          panning &&
+          view &&
+          !(forward ? view.renderer.atEnd : view.renderer.atStart)
+        ) {
           setFixedLayoutZoom(bookKey, view, 100);
         }
         viewPagination(viewRef.current, viewSettings, deltaX > 0 ? 'left' : 'right');

@@ -1,4 +1,5 @@
 import { LEO_MINIMAL } from '@/leo/minimal';
+import { PAGE_STRIP_HEIGHT, usesPageStrip } from '@/leo/PageStrip';
 import { useEffect, useRef, useState } from 'react';
 import { MdClose } from 'react-icons/md';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -28,9 +29,7 @@ export default function JumpReturn({
   // An open phone toolbar panel rises over the spot this control takes; the
   // progress panel has its own Go Back and Go Forward.
   // Leo Reader's phone bar is two rows tall.
-  const aboveBar = useReaderStore(
-    (s) => LEO_MINIMAL && window.innerWidth < 640 && s.hoveredBookKey === bookKey,
-  );
+  const aboveBar = useReaderStore((s) => LEO_MINIMAL && s.hoveredBookKey === bookKey);
   const panelOpen = useReaderStore((s) => s.hoveredBookKey === bookKey && !!s.bottomBarTab);
   const [jump, setJump] = useState<JumpReturnState | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -89,7 +88,11 @@ export default function JumpReturn({
       style={{
         left: gridInsets.left,
         right: gridInsets.right,
-        bottom: gridInsets.bottom / 4 + Math.max(footer, player) + (aboveBar ? 104 : 56),
+        bottom:
+          gridInsets.bottom / 4 +
+          Math.max(footer, player) +
+          (aboveBar && window.innerWidth < 640 ? 104 : 56) +
+          (aboveBar && usesPageStrip(bookKey) ? PAGE_STRIP_HEIGHT : 0),
       }}
     >
       <div className='bg-base-200 eink-bordered pointer-events-auto flex min-w-0 items-center rounded-full pe-2 shadow-lg'>

@@ -9,7 +9,7 @@ import { getCachedPageThumbnail, loadPageThumbnail } from '../../utils/pageThumb
 // through a long section doesn't queue a render for every page passed by.
 const LOAD_DELAY_MS = 150;
 
-const PageThumbnail: React.FC<{
+export const PageThumbnail: React.FC<{
   bookHash: string;
   bookDoc: BookDoc;
   page: number;

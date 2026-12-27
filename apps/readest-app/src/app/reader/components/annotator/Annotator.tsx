@@ -161,6 +161,7 @@ import {
 } from '@/utils/readera';
 import { convertReadEraDocToBookNotes } from '@/services/annotation/providers/readera';
 import { LEO_MINIMAL, LEO_TOOLBAR_ITEMS } from '@/leo/minimal';
+import { isLeoPDF, usePDFDoubleTap } from '@/leo/pdfZoom';
 
 // Loaded when it opens: it brings the export templates (nunjucks) and the Notion client with it.
 const ExportMarkdownDialog = dynamic(() => import('./ExportMarkdownDialog'), { ssr: false });
@@ -1260,6 +1261,7 @@ const Annotator: React.FC<{ bookKey: string; contentInsets: Insets; gridInsets?:
     const handleDoubleClickMessage = (msg: MessageEvent) => {
       const data = msg.data;
       if (!data || data.bookKey !== bookKey || data.type !== 'iframe-double-click') return;
+      if (isLeoPDF(bookKey)) return;
       const contents = view?.renderer?.getContents?.() ?? [];
       const content = findContentAtPoint(contents, { x: data.windowX, y: data.windowY });
       if (!content) return;
@@ -1274,6 +1276,8 @@ const Annotator: React.FC<{ bookKey: string; contentInsets: Insets; gridInsets?:
     return () => window.removeEventListener('message', handleDoubleClickMessage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookKey, view]);
+
+  usePDFDoubleTap(bookKey, view);
 
   // Word Lens: open the dictionary popup for a tapped glossed word. The tap is
   // detected in the iframe click handler (iframeEventHandlers.ts), which sends

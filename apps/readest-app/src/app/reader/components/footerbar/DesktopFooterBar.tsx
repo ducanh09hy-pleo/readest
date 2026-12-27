@@ -13,6 +13,8 @@ import type { FooterBarChildProps } from './types';
 import { getNavigationIcon } from './utils';
 import Button from '@/components/Button';
 import PageJumpInput from './PageJumpInput';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import PageStrip from '@/leo/PageStrip';
 
 const DesktopFooterBar: React.FC<FooterBarChildProps> = ({
   bookKey,
@@ -78,87 +80,111 @@ const DesktopFooterBar: React.FC<FooterBarChildProps> = ({
   const isMobile = window.innerWidth < 640 || window.innerHeight < 640;
 
   return (
-    // overflow-y-hidden: `overflow-x-auto` alone makes the y axis `auto` too,
-    // and the buttons' 44px touch halos reach 6px past this 32px row, so the
-    // wheel scrolled the whole row up 6px (#7985).
-    <div
-      dir={viewSettings?.rtl ? 'rtl' : 'ltr'}
-      className={clsx(
-        'hidden h-8 w-full items-center gap-x-4 overflow-x-auto overflow-y-hidden px-4',
-        !forceMobileLayout && 'sm:flex',
+    <>
+      {LEO_MINIMAL && (
+        <div
+          className={clsx(
+            'bg-base-100 absolute inset-x-0 bottom-full hidden px-4 pt-1',
+            !forceMobileLayout && 'sm:block',
+          )}
+        >
+          <PageStrip bookKey={bookKey} previewFraction={previewFraction} />
+        </div>
       )}
-      style={{
-        bottom: isMobile ? `${gridInsets.bottom * 0.33}px` : '0px',
-        ...getHorizontalInsetStyle(gridInsets, hasNavigationButtons, 16),
-        scrollbarWidth: 'none',
-        msOverflowStyle: 'none',
-      }}
-    >
-      {!viewSettings?.showPaginationButtons && (
+      {/* overflow-y-hidden: `overflow-x-auto` alone makes the y axis `auto` too,
+          and the buttons' 44px touch halos reach 6px past this 32px row, so the
+          wheel scrolled the whole row up 6px (#7985). */}
+      <div
+        dir={viewSettings?.rtl ? 'rtl' : 'ltr'}
+        className={clsx(
+          'hidden h-8 w-full items-center gap-x-4 overflow-x-auto overflow-y-hidden px-4',
+          !forceMobileLayout && 'sm:flex',
+        )}
+        style={{
+          bottom: isMobile ? `${gridInsets.bottom * 0.33}px` : '0px',
+          ...getHorizontalInsetStyle(gridInsets, hasNavigationButtons, 16),
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+        }}
+      >
+        {!viewSettings?.showPaginationButtons && (
+          <Button
+            icon={getNavigationIcon(
+              viewSettings?.rtl,
+              <RiArrowLeftDoubleLine />,
+              <RiArrowRightDoubleLine />,
+            )}
+            onClick={navigationHandlers.onPrevSection}
+            label={_('Previous Section')}
+          />
+        )}
+        {!viewSettings?.showPaginationButtons && (
+          <Button
+            icon={getNavigationIcon(viewSettings?.rtl, <RiArrowLeftSLine />, <RiArrowRightSLine />)}
+            onClick={navigationHandlers.onPrevPage}
+            label={_('Previous Page')}
+          />
+        )}
         <Button
           icon={getNavigationIcon(
             viewSettings?.rtl,
-            <RiArrowLeftDoubleLine />,
-            <RiArrowRightDoubleLine />,
+            <RiArrowGoBackLine />,
+            <RiArrowGoForwardLine />,
           )}
-          onClick={navigationHandlers.onPrevSection}
-          label={_('Previous Section')}
+          onClick={navigationHandlers.onGoBack}
+          label={_('Go Back')}
+          disabled={!view?.history.canGoBack}
         />
-      )}
-      {!viewSettings?.showPaginationButtons && (
-        <Button
-          icon={getNavigationIcon(viewSettings?.rtl, <RiArrowLeftSLine />, <RiArrowRightSLine />)}
-          onClick={navigationHandlers.onPrevPage}
-          label={_('Previous Page')}
-        />
-      )}
-      <Button
-        icon={getNavigationIcon(viewSettings?.rtl, <RiArrowGoBackLine />, <RiArrowGoForwardLine />)}
-        onClick={navigationHandlers.onGoBack}
-        label={_('Go Back')}
-        disabled={!view?.history.canGoBack}
-      />
-      <Button
-        icon={getNavigationIcon(viewSettings?.rtl, <RiArrowGoForwardLine />, <RiArrowGoBackLine />)}
-        onClick={navigationHandlers.onGoForward}
-        label={_('Go Forward')}
-        disabled={!view?.history.canGoForward}
-      />
-      <PageJumpInput bookKey={bookKey} previewFraction={previewFraction} className='mx-2 text-sm' />
-      <input
-        ref={rangeInputRef}
-        type='range'
-        className='not-eink:accent-primary eink:[accent-color:var(--color-base-content)] text-base-content mx-2 min-w-0 flex-1'
-        min={0}
-        max={100}
-        aria-label={_('Jump to Location')}
-        value={progressValue}
-        onChange={(e) => handleProgressChange(parseInt(e.target.value, 10))}
-      />
-      <Button
-        icon={<FaHeadphones className={viewState?.ttsEnabled ? 'text-blue-500' : ''} />}
-        onClick={onSpeakText!}
-        label={_('Speak')}
-      />
-      {!viewSettings?.showPaginationButtons && (
-        <Button
-          icon={getNavigationIcon(viewSettings?.rtl, <RiArrowRightSLine />, <RiArrowLeftSLine />)}
-          onClick={navigationHandlers.onNextPage}
-          label={_('Next Page')}
-        />
-      )}
-      {!viewSettings?.showPaginationButtons && (
         <Button
           icon={getNavigationIcon(
             viewSettings?.rtl,
-            <RiArrowRightDoubleLine />,
-            <RiArrowLeftDoubleLine />,
+            <RiArrowGoForwardLine />,
+            <RiArrowGoBackLine />,
           )}
-          onClick={navigationHandlers.onNextSection}
-          label={_('Next Section')}
+          onClick={navigationHandlers.onGoForward}
+          label={_('Go Forward')}
+          disabled={!view?.history.canGoForward}
         />
-      )}
-    </div>
+        <PageJumpInput
+          bookKey={bookKey}
+          previewFraction={previewFraction}
+          className='mx-2 text-sm'
+        />
+        <input
+          ref={rangeInputRef}
+          type='range'
+          className='not-eink:accent-primary eink:[accent-color:var(--color-base-content)] text-base-content mx-2 min-w-0 flex-1'
+          min={0}
+          max={100}
+          aria-label={_('Jump to Location')}
+          value={progressValue}
+          onChange={(e) => handleProgressChange(parseInt(e.target.value, 10))}
+        />
+        <Button
+          icon={<FaHeadphones className={viewState?.ttsEnabled ? 'text-blue-500' : ''} />}
+          onClick={onSpeakText!}
+          label={_('Speak')}
+        />
+        {!viewSettings?.showPaginationButtons && (
+          <Button
+            icon={getNavigationIcon(viewSettings?.rtl, <RiArrowRightSLine />, <RiArrowLeftSLine />)}
+            onClick={navigationHandlers.onNextPage}
+            label={_('Next Page')}
+          />
+        )}
+        {!viewSettings?.showPaginationButtons && (
+          <Button
+            icon={getNavigationIcon(
+              viewSettings?.rtl,
+              <RiArrowRightDoubleLine />,
+              <RiArrowLeftDoubleLine />,
+            )}
+            onClick={navigationHandlers.onNextSection}
+            label={_('Next Section')}
+          />
+        )}
+      </div>
+    </>
   );
 };
 

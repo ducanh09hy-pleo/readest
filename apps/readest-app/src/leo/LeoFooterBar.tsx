@@ -9,6 +9,7 @@ import type { FooterBarChildProps } from '@/app/reader/components/footerbar/type
 import { ANDROID_BOTTOM_INSET } from '@/app/reader/components/footerbar/utils';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useReaderStore } from '@/store/readerStore';
+import PageStrip from './PageStrip';
 import { openLeoSettings } from './openSettings';
 
 /** The phone's bottom bar: where you are in the book, and four buttons. */
@@ -45,6 +46,7 @@ const LeoFooterBar: React.FC<FooterBarChildProps> = ({
       )}
       style={{ paddingBottom: `calc(${ANDROID_BOTTOM_INSET} + 8px)` }}
     >
+      <PageStrip bookKey={bookKey} previewFraction={dragged === null ? null : dragged / 100} />
       {progressValid && (
         <div className='flex h-11 items-center gap-3'>
           <input

@@ -62,7 +62,7 @@ export class RetainedPageTurn extends NativePageTurn {
       try {
         if (this.dead || this.pageHost.isCaptureAllowed?.() === false) return false;
         // The turn before this one landed on a comic page read by halves (#9233).
-        if (!this.supports(style)) {
+        if (!this.supports(style) || this.pageHost.keepsZoom?.()) {
           session.navigates = true;
           return true;
         }

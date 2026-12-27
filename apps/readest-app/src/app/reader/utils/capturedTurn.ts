@@ -63,6 +63,9 @@ export interface CapturedTurnHost {
   /** Whether the live view may be parked on a neighbouring page to capture it,
    * which the idle warm-up also skips under Read Aloud and Auto Scroll. */
   isPreviewAllowed?: () => boolean;
+  /** Leo Reader: the page turned to opens at the zoom of this one. A retained
+   * turn always lands at fit-page, so such a turn navigates instead. */
+  keepsZoom?: () => boolean;
   /**
    * Legacy host hook. The neutral paper renderer does not request a separate
    * theme image: decoding one would unnecessarily delay capture readiness.

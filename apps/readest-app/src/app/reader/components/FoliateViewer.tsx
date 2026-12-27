@@ -158,6 +158,7 @@ import TableViewer from './TableViewer';
 import ExternalLinkConfirm from './ExternalLinkConfirm';
 import { getTTSMiniPlayerClearance } from '../utils/ttsMiniPlayerPosition';
 import { LEO_MINIMAL } from '@/leo/minimal';
+import { isLeoPDF, keepPanAcrossTurns } from '@/leo/pdfZoom';
 
 declare global {
   interface Window {
@@ -1260,7 +1261,7 @@ const FoliateViewer: React.FC<{
       view.renderer.setStyles?.(getStyles(viewSettings, undefined, getLoadedFonts()));
       applyTranslationStyle(viewSettings);
 
-      doubleClickDisabled.current = viewSettings.disableDoubleClick!;
+      doubleClickDisabled.current = viewSettings.disableDoubleClick! && !isLeoPDF(bookKey);
       const animated = viewSettings.animated!;
       const eink = viewSettings.isEink!;
       const maxBlockSize = viewSettings.maxBlockSize!;
@@ -1298,6 +1299,7 @@ const FoliateViewer: React.FC<{
       const { maxColumnCount, maxInlineSize } = rendererLayout;
       if (bookDoc?.rendition?.layout === 'pre-paginated') {
         bookDoc.rendition.spread = rendererLayout.spreadMode;
+        if (LEO_MINIMAL) keepPanAcrossTurns(view.renderer);
         // A manual zoom keeps its glyph size when the view changes size, so
         // the zoom level, relative to the fit, changes instead (#8379). Save
         // it with the view box it applies to once the view settles: a window
@@ -1723,7 +1725,7 @@ const FoliateViewer: React.FC<{
 
   useEffect(() => {
     if (viewRef.current && viewRef.current.renderer) {
-      doubleClickDisabled.current = !!viewSettings?.disableDoubleClick;
+      doubleClickDisabled.current = !!viewSettings?.disableDoubleClick && !isLeoPDF(bookKey);
     }
   }, [viewSettings?.disableDoubleClick]);
 

@@ -44,6 +44,7 @@ import {
 } from '../utils/readerOverlay';
 import { eventDispatcher } from '@/utils/event';
 import type { NativeTouchEventType } from '@/types/system';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 // Once the native snapshot fails (older webview, capture bug), stop trying
 // for the rest of the session: the renderer's own `turn-style` animations
@@ -523,6 +524,10 @@ export const useCapturedTurn = (bookKey: string, viewRef: React.RefObject<Foliat
         restoreToolbarOnCancelRef.current = false;
         if (shouldRestore) await syncToolbarVisibility(true);
       },
+      keepsZoom: () => {
+        const settings = getViewSettings(bookKey);
+        return LEO_MINIMAL && !!settings && settings.zoomLevel > 100 && isFixedLayout();
+      },
       isPageFlip: () => getViewSettings(bookKey)?.pageTurnStyle === 'flip',
       navigate: async (forward: boolean) => {
         if (pageBuffer.preparing) await pageBuffer.preparing;
@@ -532,7 +537,7 @@ export const useCapturedTurn = (bookKey: string, viewRef: React.RefObject<Foliat
         // page, so the incoming one slides in already fitted.
         const leftPage = leftZoomedPageRef.current;
         const edgeTurn = edgeTurnRef.current;
-        if (edgeTurn?.forward === forward) {
+        if (!LEO_MINIMAL && edgeTurn?.forward === forward) {
           edgeTurnRef.current = null;
           leftZoomedPageRef.current = edgeTurn;
           setFixedLayoutZoom(bookKey, view, 100);
