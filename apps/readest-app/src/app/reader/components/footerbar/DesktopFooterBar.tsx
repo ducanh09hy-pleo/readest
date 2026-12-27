@@ -128,7 +128,7 @@ const DesktopFooterBar: React.FC<FooterBarChildProps> = ({
       <input
         ref={rangeInputRef}
         type='range'
-        className='text-base-content mx-2 min-w-0 flex-1'
+        className='not-eink:accent-primary eink:[accent-color:var(--color-base-content)] text-base-content mx-2 min-w-0 flex-1'
         min={0}
         max={100}
         aria-label={_('Jump to Location')}

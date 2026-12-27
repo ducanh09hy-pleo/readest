@@ -31,6 +31,7 @@ import GroupItem from './GroupItem';
 import BookContextMenuPopup, { type BookContextMenuItem } from './BookContextMenuPopup';
 import { useOpenBook } from '../hooks/useOpenBook';
 import { useBookFocus, useBookTap } from '../hooks/useBookTap';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 // A native popup blocks Tauri's main thread until the menu is dismissed and
 // holds the webview's resources table lock for that whole time, while
@@ -571,7 +572,8 @@ const BookshelfItem: React.FC<BookshelfItemProps> = ({
             a group card starts there too, level with the books beside it. */}
         <div
           className={clsx(
-            'flex h-full flex-col justify-end',
+            'flex h-full flex-col',
+            LEO_MINIMAL ? 'justify-start' : 'justify-end',
             mode === 'grid' && 'max-sm:justify-start',
           )}
         >

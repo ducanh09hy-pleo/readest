@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PiScribbleLoop } from 'react-icons/pi';
 import { VscLibrary } from 'react-icons/vsc';
-import { MdOutlineMenu } from 'react-icons/md';
+import { MdArrowBack, MdOutlineMenu } from 'react-icons/md';
 
 import { Insets } from '@/types/misc';
 import { useEnv } from '@/context/EnvContext';
@@ -189,6 +189,8 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
     );
   }, []);
 
+  // Leo Reader on a phone: back, title, bookmark, menu.
+  const isLeoPhone = LEO_MINIMAL && window.innerWidth < 640;
   const isHeaderCompact = headerWidth > 0 && headerWidth < 350;
   const insets = window.innerWidth < 640 ? screenInsets : gridInsets;
   const isHeaderVisible = hoveredBookKey === bookKey || isDropdownOpen;
@@ -332,7 +334,16 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
                 <VscLibrary size={iconSize18} className='fill-base-content' />
               </button>
             )}
-            <BookmarkToggler bookKey={bookKey} />
+            {showTools && isLeoPhone && (
+              <button
+                title={_('Go to Library')}
+                className='btn btn-ghost touch-target flex h-8 min-h-8 w-8 p-0'
+                onClick={onGoToLibrary}
+              >
+                <MdArrowBack size={22} className='rtl:-scale-x-100' />
+              </button>
+            )}
+            {!isLeoPhone && <BookmarkToggler bookKey={bookKey} />}
             {showTools && <DuoBookModeToggler bookKey={bookKey} />}
             {/* Last in the scroller, so it sits beside the Quick Action
                 button: the two instant tools stay together (#8044). */}
@@ -390,8 +401,9 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
               role='contentinfo'
               aria-label={_('Title') + ' - ' + bookTitle}
               className={clsx(
-                'header-title z-15 bg-base-100 pointer-events-none hidden flex-1 items-center justify-center sm:flex',
-                !windowButtonVisible && 'absolute inset-0',
+                'header-title z-15 bg-base-100 pointer-events-none flex-1 items-center justify-center sm:flex',
+                isLeoPhone ? 'flex min-w-0 px-2' : 'hidden',
+                !windowButtonVisible && !isLeoPhone && 'absolute inset-0',
                 isHeaderCompact && 'hidden!',
               )}
               {...getBookDataAttributes(bookTitle, bookData?.book?.metadata)}
@@ -399,21 +411,30 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
               <div
                 aria-hidden='true'
                 className={clsx(
-                  'line-clamp-1 text-center text-xs font-semibold',
-                  !windowButtonVisible && 'max-w-[50%]',
+                  'line-clamp-1 text-center font-semibold',
+                  isLeoPhone ? 'text-sm' : 'text-xs',
+                  !windowButtonVisible && !isLeoPhone && 'max-w-[50%]',
                 )}
               >
                 {bookTitle}
               </div>
             </div>
-
+          </>
+        )}
+        {isLeoPhone && (
+          <div className='z-20 ms-auto flex h-full items-center px-2'>
+            <BookmarkToggler bookKey={bookKey} />
+          </div>
+        )}
+        {showTools && (
+          <>
             <div className='header-tools-end bg-base-100 z-20 ms-auto flex h-full min-w-max items-center gap-x-4 ps-2 max-[350px]:gap-x-2'>
               {LEO_MINIMAL ? (
                 <LeoSettingsButton bookKey={bookKey} />
               ) : (
                 <TranslationToggler bookKey={bookKey} />
               )}
-              <NotebookToggler bookKey={bookKey} />
+              {!isLeoPhone && <NotebookToggler bookKey={bookKey} />}
               <Dropdown
                 label={_('View Options')}
                 containerClassName='h-8'
@@ -442,6 +463,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
               <WindowButtons
                 className='window-buttons flex items-center'
                 headerRef={headerRef}
+                showClose={!isLeoPhone}
                 showMinimize={bookKeys.length == 1 && windowButtonVisible}
                 showMaximize={bookKeys.length == 1 && windowButtonVisible}
                 closeButtonLabel={_('Close Book')}

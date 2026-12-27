@@ -27,6 +27,8 @@ import { INDETERMINATE_PROGRESS } from '@/utils/transfer';
 import { getBookTags, showsReadingProgress } from '../utils/libraryUtils';
 import ReadingProgress from './ReadingProgress';
 import BookCover from '@/components/BookCover';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import LeoBookLabel from '@/leo/LeoBookLabel';
 
 interface BookItemProps {
   book: Book;
@@ -74,7 +76,7 @@ const BookItem: React.FC<BookItemProps> = ({
   const { user } = useAuth();
   const { appService } = useEnv();
   const { settings } = useSettingsStore();
-  const showSpine = skeuomorphicCovers ?? settings.librarySkeuomorphicCovers;
+  const showSpine = LEO_MINIMAL || (skeuomorphicCovers ?? settings.librarySkeuomorphicCovers);
   const iconSize15 = useResponsiveSize(15);
 
   // Reset during render, not in an effect: a cached cover reports its size
@@ -175,7 +177,8 @@ const BookItem: React.FC<BookItemProps> = ({
       role='none'
       className={clsx(
         'book-item flex',
-        mode === 'grid' && 'h-full flex-col justify-end',
+        mode === 'grid' && 'h-full flex-col',
+        mode === 'grid' && !LEO_MINIMAL && 'justify-end',
         // On a phone a card's text takes one or two lines, with or without the
         // row under it. Cards start at the top of their grid row, so covers stay
         // level and a one-line title reserves no empty second line.
@@ -195,7 +198,8 @@ const BookItem: React.FC<BookItemProps> = ({
             fitInCell ? 'absolute bottom-0 start-0' : 'relative',
             !fitCoverInGrid && 'aspect-28/41',
             fitInCell && (fitCoverInGrid && coverAspect! < CELL_ASPECT_RATIO ? 'h-full' : 'w-full'),
-            coverFit === 'crop' && 'shadow-md',
+            coverFit === 'crop' && !LEO_MINIMAL && 'shadow-md',
+            LEO_MINIMAL && mode === 'grid' && 'leo-cover',
             mode === 'grid' && 'items-end',
             mode === 'list' && 'w-20 shrink-0 items-center',
           )}
@@ -254,7 +258,10 @@ const BookItem: React.FC<BookItemProps> = ({
               <button
                 aria-label={isCloudOnly ? _('Download Book') : _('Upload Book')}
                 title={isCloudOnly ? _('Only in the cloud') : _('Only on this device')}
-                className='absolute bottom-0 end-0 flex size-11 max-w-1/2 items-end justify-end p-1 sm:hidden'
+                className={clsx(
+                  'absolute bottom-0 end-0 flex size-11 max-w-1/2 items-end justify-end p-1',
+                  !LEO_MINIMAL && 'sm:hidden',
+                )}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={handleCloudAction}
               >
@@ -291,7 +298,8 @@ const BookItem: React.FC<BookItemProps> = ({
           )}
         </div>
       </div>
-      {!coverOnly && (
+      {LEO_MINIMAL && mode === 'grid' && !coverOnly && <LeoBookLabel book={book} />}
+      {!coverOnly && !(LEO_MINIMAL && mode === 'grid') && (
         <div
           className={clsx(
             'flex w-full flex-col p-0',

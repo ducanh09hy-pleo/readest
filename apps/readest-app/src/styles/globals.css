@@ -832,6 +832,23 @@
   }
 
   /* Stolen from https://varundhawan.com/blog/2022/01/18/skeuomorphic-book-cover-css */
+  /* Leo Reader: a closed book, its pages showing past the cover. */
+  .leo-cover {
+    --leo-sheet: color-mix(in srgb, var(--color-base-100) 80%, #ffffff);
+    --leo-sheet-line: color-mix(in srgb, var(--color-base-content) 38%, var(--color-base-100));
+    margin-inline-end: 6px;
+    border-radius: 2px 6px 6px 2px;
+    box-shadow:
+      2px 1px 0 var(--leo-sheet),
+      3px 2px 0 var(--leo-sheet-line),
+      5px 3px 0 var(--leo-sheet),
+      6px 4px 0 var(--leo-sheet-line),
+      4px 12px 18px rgba(0, 0, 0, 0.3);
+  }
+  [data-eink='true'] .leo-cover {
+    box-shadow: none;
+  }
+
   .book-spine {
     background: linear-gradient(
       to right,

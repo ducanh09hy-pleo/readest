@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import React, { useEffect, useState } from 'react';
 import { PiUserCircle, PiUserCircleCheck, PiGear, PiChartBar, PiCardsThree } from 'react-icons/pi';
-import { PiSun, PiMoon } from 'react-icons/pi';
+import { PiSelectionAll, PiSun, PiMoon } from 'react-icons/pi';
 import { TbMusicDown, TbSunMoon } from 'react-icons/tb';
 import { MdCloudSync, MdSync, MdSyncProblem, MdOutlineSensors } from 'react-icons/md';
 
@@ -46,13 +46,19 @@ import Menu from '@/components/Menu';
 import { type AppLockDialogMode, useAppLockStore } from '@/store/appLockStore';
 import { LEO_MINIMAL } from '@/leo/minimal';
 import { openDriveSettings } from '@/leo/openDriveSettings';
+import LeoSortMenu from '@/leo/LeoSortMenu';
 
 interface SettingsMenuProps {
   onPullLibrary: (fullRefresh?: boolean, verbose?: boolean) => void;
   setIsDropdownOpen?: (isOpen: boolean) => void;
+  onSelectBooks?: () => void;
 }
 
-const SettingsMenu: React.FC<SettingsMenuProps> = ({ onPullLibrary, setIsDropdownOpen }) => {
+const SettingsMenu: React.FC<SettingsMenuProps> = ({
+  onPullLibrary,
+  setIsDropdownOpen,
+  onSelectBooks,
+}) => {
   const _ = useTranslation();
   const router = useAppRouter();
   const { envConfig, appService } = useEnv();
@@ -339,6 +345,17 @@ const SettingsMenu: React.FC<SettingsMenuProps> = ({ onPullLibrary, setIsDropdow
               openDriveSettings();
             }}
           />
+          <hr aria-hidden='true' className='border-base-200 my-1' />
+          <MenuItem
+            label={_('Select Books')}
+            Icon={PiSelectionAll}
+            onClick={() => {
+              setIsDropdownOpen?.(false);
+              onSelectBooks?.();
+            }}
+          />
+          <LeoSortMenu />
+          <hr aria-hidden='true' className='border-base-200 my-1' />
         </>
       ) : user ? (
         <MenuItem
@@ -402,77 +419,85 @@ const SettingsMenu: React.FC<SettingsMenuProps> = ({ onPullLibrary, setIsDropdow
         <MenuItem label={_('Sign In')} Icon={PiUserCircle} onClick={handleUserLogin}></MenuItem>
       )}
 
-      <MenuItem
-        label={_('Cloud File Transfers')}
-        Icon={MdCloudSync}
-        description={
-          hasActiveTransfers
-            ? _('{{activeCount}} active, {{pendingCount}} pending', {
-                activeCount: stats.active,
-                pendingCount: stats.pending,
-              })
-            : stats.failed > 0
-              ? _('{{failedCount}} failed', { failedCount: stats.failed })
-              : ''
-        }
-        onClick={openTransferQueue}
-      />
-      {audioQueue.active + audioQueue.pending + audioQueue.failed > 0 && (
-        <MenuItem
-          label={_('Audio Downloads')}
-          Icon={TbMusicDown}
-          description={
-            audioQueue.active + audioQueue.pending > 0
-              ? _('{{activeCount}} active, {{pendingCount}} pending', {
-                  activeCount: audioQueue.active,
-                  pendingCount: audioQueue.pending,
-                })
-              : _('{{failedCount}} failed', { failedCount: audioQueue.failed })
-          }
-          onClick={openAudioDownloads}
-        />
+      {!LEO_MINIMAL && (
+        <>
+          <MenuItem
+            label={_('Cloud File Transfers')}
+            Icon={MdCloudSync}
+            description={
+              hasActiveTransfers
+                ? _('{{activeCount}} active, {{pendingCount}} pending', {
+                    activeCount: stats.active,
+                    pendingCount: stats.pending,
+                  })
+                : stats.failed > 0
+                  ? _('{{failedCount}} failed', { failedCount: stats.failed })
+                  : ''
+            }
+            onClick={openTransferQueue}
+          />
+          {audioQueue.active + audioQueue.pending + audioQueue.failed > 0 && (
+            <MenuItem
+              label={_('Audio Downloads')}
+              Icon={TbMusicDown}
+              description={
+                audioQueue.active + audioQueue.pending > 0
+                  ? _('{{activeCount}} active, {{pendingCount}} pending', {
+                      activeCount: audioQueue.active,
+                      pendingCount: audioQueue.pending,
+                    })
+                  : _('{{failedCount}} failed', { failedCount: audioQueue.failed })
+              }
+              onClick={openAudioDownloads}
+            />
+          )}
+          {isTauriAppPlatform() && (
+            <MenuItem
+              label={_('Auto Import on File Open')}
+              toggled={isAutoImportBooksOnOpen}
+              onClick={toggleAutoImportBooksOnOpen}
+            />
+          )}
+          {isTauriAppPlatform() && (
+            <MenuItem
+              label={_('Open Last Book on Start')}
+              toggled={isOpenLastBooks}
+              onClick={toggleOpenLastBooks}
+            />
+          )}
+          <hr aria-hidden='true' className='border-base-200 my-1' />
+          {appService?.hasWindow && (
+            <MenuItem
+              label={_('Open Book in New Window')}
+              toggled={settings.openBookInNewWindow}
+              onClick={toggleOpenInNewWindow}
+            />
+          )}
+          {canToggleFullScreen(appService) && (
+            <MenuItem label={_('Fullscreen')} onClick={handleFullScreen} />
+          )}
+          {appService?.hasWindow && (
+            <MenuItem
+              label={_('Always on Top')}
+              toggled={isAlwaysOnTop}
+              onClick={toggleAlwaysOnTop}
+            />
+          )}
+          <MenuItem
+            label={themeModeLabel}
+            Icon={
+              themeMode === 'dark'
+                ? PiMoon
+                : themeMode === 'light'
+                  ? PiSun
+                  : themeMode === 'ambient'
+                    ? MdOutlineSensors
+                    : TbSunMoon
+            }
+            onClick={cycleThemeMode}
+          />
+        </>
       )}
-      {isTauriAppPlatform() && (
-        <MenuItem
-          label={_('Auto Import on File Open')}
-          toggled={isAutoImportBooksOnOpen}
-          onClick={toggleAutoImportBooksOnOpen}
-        />
-      )}
-      {isTauriAppPlatform() && (
-        <MenuItem
-          label={_('Open Last Book on Start')}
-          toggled={isOpenLastBooks}
-          onClick={toggleOpenLastBooks}
-        />
-      )}
-      <hr aria-hidden='true' className='border-base-200 my-1' />
-      {appService?.hasWindow && (
-        <MenuItem
-          label={_('Open Book in New Window')}
-          toggled={settings.openBookInNewWindow}
-          onClick={toggleOpenInNewWindow}
-        />
-      )}
-      {canToggleFullScreen(appService) && (
-        <MenuItem label={_('Fullscreen')} onClick={handleFullScreen} />
-      )}
-      {appService?.hasWindow && (
-        <MenuItem label={_('Always on Top')} toggled={isAlwaysOnTop} onClick={toggleAlwaysOnTop} />
-      )}
-      <MenuItem
-        label={themeModeLabel}
-        Icon={
-          themeMode === 'dark'
-            ? PiMoon
-            : themeMode === 'light'
-              ? PiSun
-              : themeMode === 'ambient'
-                ? MdOutlineSensors
-                : TbSunMoon
-        }
-        onClick={cycleThemeMode}
-      />
       <MenuItem label={_('Reading Statistics')} Icon={PiChartBar} onClick={openReadingStats} />
       {!LEO_MINIMAL && (
         <MenuItem label={_('Vocabulary')} Icon={PiCardsThree} onClick={openVocabulary} />

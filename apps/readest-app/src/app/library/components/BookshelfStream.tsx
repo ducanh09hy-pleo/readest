@@ -25,6 +25,8 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { getDirFromUILanguage } from '@/utils/rtl';
 import { useLibraryPagination } from '../hooks/useLibraryPagination';
 import BookshelfMasonry from './BookshelfMasonry';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import { leoColumns } from '@/leo/library';
 
 export interface ShelfSection {
   definition: BookshelfDefinition;
@@ -46,6 +48,8 @@ interface StreamProps {
   onScrollerRef?: (element: HTMLElement | Window | null) => void;
   importAction?: ReactNode;
   importTile?: ReactNode;
+  /** Scrolls with the shelf, above its first row. */
+  leading?: ReactNode;
   pageNavigation?: boolean;
   /** Drop the e-ink Previous/Next buttons; keys still page. */
   hidePageButtons?: boolean;
@@ -280,6 +284,7 @@ export const BookshelfCarousel = ({
 interface StreamContext {
   height: number;
   action?: ReactNode;
+  leading?: ReactNode;
   scale: number;
 }
 const StreamItem = ({
@@ -304,7 +309,10 @@ const StreamFooter = ({ context }: { context?: StreamContext }) => (
     {context?.action && <div className='transform-wrapper'>{context.action}</div>}
   </div>
 );
+const StreamHeader = ({ context }: { context?: StreamContext }) =>
+  context?.leading ? <div className='transform-wrapper'>{context.leading}</div> : null;
 const COMPONENTS: Components<StreamRow, StreamContext> = {
+  Header: StreamHeader,
   Item: StreamItem,
   Footer: StreamFooter,
 };
@@ -317,6 +325,7 @@ interface VirtuosoShelfProps {
   pageNavigation: boolean;
   footerHeight: number;
   importAction?: ReactNode;
+  leading?: ReactNode;
   handleScrollerRef: (element: HTMLElement | Window | null) => void;
   setStart: (atTop: boolean) => void;
   setEnd: (atBottom: boolean) => void;
@@ -332,6 +341,7 @@ const VirtuosoShelf = ({
   pageNavigation,
   footerHeight,
   importAction,
+  leading,
   handleScrollerRef,
   setStart,
   setEnd,
@@ -369,8 +379,8 @@ const VirtuosoShelf = ({
   const [renderedRows, setRenderedRows] = useState<StreamRow[] | null>(null);
   const showAction = renderedRows === rows || rows.length === 0;
   const context = useMemo(
-    () => ({ height: footerHeight, action: showAction ? importAction : undefined, scale }),
-    [footerHeight, importAction, showAction, scale],
+    () => ({ height: footerHeight, action: showAction ? importAction : undefined, leading, scale }),
+    [footerHeight, importAction, showAction, leading, scale],
   );
   return (
     // Hide native scrollbars before the deferred overlay initializes.
@@ -413,6 +423,7 @@ export default function BookshelfStream({
   onScrollerRef,
   importAction,
   importTile,
+  leading,
   pageDurations,
   scale = 1,
   pageNavigation = false,
@@ -450,7 +461,9 @@ export default function BookshelfStream({
     measure();
     return () => observer.disconnect();
   }, []);
-  const columns = bookshelfColumns(width / scale, autoColumns, fixedColumns);
+  const columns = LEO_MINIMAL
+    ? leoColumns(width / scale)
+    : bookshelfColumns(width / scale, autoColumns, fixedColumns);
   // E-ink paging needs the rows of the next and the previous page mounted before it turns.
   const overscan = pageNavigation ? Math.max(400, height) : 400;
   const includeImport = !!importTile;
@@ -523,7 +536,10 @@ export default function BookshelfStream({
           className={clsx(
             'bookshelf-items transform-wrapper grid',
             // List rows carry their own responsive side padding.
-            definition.layout === 'grid' && 'gap-x-4 px-4 sm:gap-x-0 sm:px-2',
+            definition.layout === 'grid' &&
+              (LEO_MINIMAL
+                ? 'gap-x-5 px-5 pb-4 sm:gap-x-3 sm:px-6'
+                : 'gap-x-4 px-4 sm:gap-x-0 sm:px-2'),
           )}
           style={{
             gridTemplateColumns: `repeat(${definition.layout === 'grid' ? columns : 1}, minmax(0, 1fr))`,
@@ -556,6 +572,7 @@ export default function BookshelfStream({
           pageNavigation={pageNavigation}
           footerHeight={footerHeight}
           importAction={importAction}
+          leading={leading}
           handleScrollerRef={handleScrollerRef}
           setStart={setStart}
           setEnd={setEnd}

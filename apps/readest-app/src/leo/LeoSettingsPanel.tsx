@@ -656,6 +656,17 @@ const LeoSettingsPanel: React.FC<{ bookKey: string }> = ({ bookKey }) => {
                 onChange={toggleTwoPages}
               />
               <SwitchRow
+                label={_('Paper Book')}
+                hint={
+                  viewSettings.isEink
+                    ? _('Off on e-ink screens')
+                    : _('Page edges, spine and shade; not for PDF')
+                }
+                checked={viewSettings.leoPaper !== false && !viewSettings.isEink}
+                disabled={viewSettings.isEink}
+                onChange={() => save('leoPaper', viewSettings.leoPaper === false, false)}
+              />
+              <SwitchRow
                 label={_('Chapter Name and Page Number')}
                 hint={_('In small print around the page')}
                 checked={showsInfo}

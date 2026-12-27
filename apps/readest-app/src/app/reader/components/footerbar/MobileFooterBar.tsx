@@ -7,8 +7,10 @@ import { NavigationPanel } from './NavigationPanel';
 import { FontLayoutPanel } from './FontLayoutPanel';
 import { ColorPanel } from './ColorPanel';
 import { NavigationBar } from './NavigationBar';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import LeoFooterBar from '@/leo/LeoFooterBar';
 
-const MobileFooterBar: React.FC<FooterBarChildProps> = ({
+const UpstreamFooterBar: React.FC<FooterBarChildProps> = ({
   bookKey,
   gridInsets,
   actionTab,
@@ -67,6 +69,9 @@ const MobileFooterBar: React.FC<FooterBarChildProps> = ({
     </>
   );
 };
+
+const MobileFooterBar: React.FC<FooterBarChildProps> = (props) =>
+  LEO_MINIMAL ? <LeoFooterBar {...props} /> : <UpstreamFooterBar {...props} />;
 
 // Memoized so a footer that keeps its props (hidden, between page turns) skips
 // its panels and buttons.

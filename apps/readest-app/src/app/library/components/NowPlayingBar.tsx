@@ -16,6 +16,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { eventDispatcher } from '@/utils/event';
 import { navigateToReader } from '@/utils/nav';
 import { tauriHandleOnCloseWindow } from '@/utils/window';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 const formatCountdown = (msLeft: number) => {
   const total = Math.max(0, Math.floor(msLeft / 1000));
@@ -176,7 +177,9 @@ const NowPlayingBar = ({ isSelectMode }: NowPlayingBarProps) => {
         'motion-safe:transition-all motion-safe:duration-200',
         entered ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
       )}
-      style={{ paddingBottom: `${(safeAreaInsets?.bottom ?? 0) / 4 + 16}px` }}
+      style={{
+        paddingBottom: `${(safeAreaInsets?.bottom ?? 0) / 4 + 16 + (LEO_MINIMAL ? 96 : 0)}px`,
+      }}
     >
       <div
         role='button'

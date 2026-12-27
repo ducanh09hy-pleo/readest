@@ -281,6 +281,8 @@ export interface BooknoteGroup {
 export type WritingMode = 'auto' | 'horizontal-tb' | 'horizontal-rl' | 'vertical-rl';
 
 export interface BookLayout {
+  /** Leo Reader: draw the page as an open paper book. On unless false. */
+  leoPaper?: boolean;
   marginTopPx: number;
   marginBottomPx: number;
   marginLeftPx: number;

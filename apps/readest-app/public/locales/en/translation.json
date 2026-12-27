@@ -161,5 +161,9 @@
   "Forward {{count}} Seconds_one": "Forward {{count}} Second",
   "Forward {{count}} Seconds_other": "Forward {{count}} Seconds",
   "{{count}} new_one": "{{count}} new",
-  "{{count}} new_other": "{{count}} new"
+  "{{count}} new_other": "{{count}} new",
+  "{{count}} books_one": "{{count}} book",
+  "{{count}} books_other": "{{count}} books",
+  "{{count}} notes in all your books_one": "{{count}} note in all your books",
+  "{{count}} notes in all your books_other": "{{count}} notes in all your books"
 }

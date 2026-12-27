@@ -1,3 +1,4 @@
+import { LEO_MINIMAL } from '@/leo/minimal';
 import type { ViewSettings } from '@/types/book';
 import { footerAtBottom } from './footerBand';
 
@@ -6,7 +7,8 @@ import { footerAtBottom } from './footerBand';
 export const TTS_MINI_PLAYER_HEIGHT = 56;
 
 // 64px mobile nav bar / 52px desktop footer bar, plus an 8px gap.
-const ABOVE_MOBILE_BAR = 72;
+// Leo Reader's phone bar has a slider row as well.
+const ABOVE_MOBILE_BAR = LEO_MINIMAL ? 124 : 72;
 const ABOVE_DESKTOP_BAR = 60;
 const PANEL_GAP = 8;
 const BASE_OFFSET = 16;

@@ -103,6 +103,9 @@ import LibrarySearchResults from './LibrarySearchResults';
 import { getTTSCacheConfig } from '@/services/tts/providers/bookCacheStore';
 import { isLibraryAudioAllowed, isLibraryAudioBook } from '@/services/tts/libraryAudio';
 import { useTTSDownloadStore } from '@/store/ttsDownloadStore';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import { LEO_NAV_SPACE } from '@/leo/LeoNav';
+import LeoShelfTop from '@/leo/LeoShelfTop';
 
 const LibraryAudioDialog = dynamic(() => import('./LibraryAudioDialog'));
 const AudioDownloadsDialog = dynamic(() => import('./AudioDownloadsDialog'));
@@ -114,6 +117,8 @@ export interface ContentSearchRequest {
 
 interface BookshelfProps {
   libraryBooks: Book[];
+  /** Leo Reader: the whole library, when `libraryBooks` holds one filter's. */
+  leoBooks?: Book[];
   isSelectMode: boolean;
   isSelectAll: boolean;
   isSelectNone: boolean;
@@ -144,6 +149,7 @@ const DEFAULT_FOOTER_HEIGHT = 34;
 
 const Bookshelf: React.FC<BookshelfProps> = ({
   libraryBooks,
+  leoBooks,
   isSelectMode,
   isSelectAll,
   isSelectNone,
@@ -1275,7 +1281,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
   const footerHeight =
     selectModeActionsHeight > 0
       ? selectModeActionsHeight + DEFAULT_FOOTER_HEIGHT
-      : DEFAULT_FOOTER_HEIGHT;
+      : DEFAULT_FOOTER_HEIGHT + (LEO_MINIMAL ? LEO_NAV_SPACE + (safeAreaInsets?.bottom ?? 0) : 0);
 
   const renderBookshelfItem = useCallback(
     (item: Book | BooksGroup, mode: LibraryViewModeType, shelf: BookshelfDefinition) => (
@@ -1362,6 +1368,10 @@ const Bookshelf: React.FC<BookshelfProps> = ({
         </button>
       </div>
     ) : undefined;
+  const leading =
+    leoBooks && !queryTerm && !isSelectMode ? (
+      <LeoShelfTop books={leoBooks} onOpenBook={(book) => void openBook(book)} />
+    ) : undefined;
   const importAction = !importTile ? (
     <div className='flex justify-center px-4 py-4'>
       <LibraryImportButton onImport={handleImportBooks} />
@@ -1376,7 +1386,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
       aria-label={_('Bookshelf')}
       className='bookshelf flex min-h-0 grow flex-col focus:outline-hidden'
     >
-      {!contentSearch?.query.trim() && queryTerm && (
+      {!LEO_MINIMAL && !contentSearch?.query.trim() && queryTerm && (
         <div className='flex shrink-0 justify-center px-4 pb-2'>
           <button
             type='button'
@@ -1432,8 +1442,9 @@ const Bookshelf: React.FC<BookshelfProps> = ({
               autoColumns={settings.libraryAutoColumns}
               fixedColumns={settings.libraryColumns}
               footerHeight={footerHeight}
-              importAction={importAction}
-              importTile={importTile}
+              importAction={LEO_MINIMAL ? undefined : importAction}
+              importTile={LEO_MINIMAL ? undefined : importTile}
+              leading={leading}
               renderItem={renderBookshelfItem}
               onScrollerRef={handleScrollerRef}
               onRendered={onRendered}

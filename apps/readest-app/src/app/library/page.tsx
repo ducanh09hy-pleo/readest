@@ -163,6 +163,11 @@ import { useCustomFonts } from '@/hooks/useCustomFonts';
 import DropIndicator from '@/components/DropIndicator';
 import ModalPortal from '@/components/ModalPortal';
 import TransferQueuePanel from './components/TransferQueuePanel';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import { filterBooks, useLeoLibrary } from '@/leo/library';
+import LeoLibraryHeader from '@/leo/LeoLibraryHeader';
+import LeoNav from '@/leo/LeoNav';
+import LeoNotes from '@/leo/LeoNotes';
 
 // Loaded when it opens: it brings the AI providers, highlight.js and the Notion export with it.
 const SettingsDialog = dynamic(() => import('@/leo/SettingsEntry'), {
@@ -2077,6 +2082,17 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
     handleLibraryNavigation(group);
   };
 
+  const leoScreen = useLeoLibrary((s) => s.screen);
+  const leoFilter = useLeoLibrary((s) => s.filter);
+  const showsNotes = LEO_MINIMAL && leoScreen === 'notes' && !isSelectMode;
+  const isSearching = !!searchParams?.get('q');
+  const shelfBooks = React.useMemo(
+    () => (LEO_MINIMAL && !isSearching ? filterBooks(libraryBooks, leoFilter) : libraryBooks),
+    [libraryBooks, leoFilter, isSearching],
+  );
+  // Selecting keeps upstream's bar, with Select All and Deselect.
+  const Header = LEO_MINIMAL && !isSelectMode ? LeoLibraryHeader : LibraryHeader;
+
   const isWebPwa = appService?.appPlatform === 'web' && appService.hasSafeAreaInset;
   const libraryBgClass = viewSettings?.isEink ? 'bg-base-100' : 'bg-base-200';
   const isLibraryReady =
@@ -2178,7 +2194,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
             tabIndex={-1}
             aria-label={_('Library Header')}
           >
-            <LibraryHeader
+            <Header
               isSelectMode={isSelectMode}
               isSelectAll={isSelectAll}
               onPullLibrary={pullLibrary}
@@ -2283,7 +2299,8 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
             </div>
           )}
           <BookshelvesDialog />
-          {showBookshelf && (
+          {showsNotes && <LeoNotes onOpen={(book, cfi) => void openBook(book, cfi)} />}
+          {showBookshelf && !showsNotes && (
             <div aria-label={_('Your Bookshelf')} className='flex min-h-0 grow flex-col'>
               <div
                 ref={containerRef}
@@ -2299,7 +2316,8 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
                 <DropIndicator />
                 <Bookshelf
                   onRendered={handleShelfRendered}
-                  libraryBooks={libraryBooks}
+                  libraryBooks={shelfBooks}
+                  leoBooks={LEO_MINIMAL ? libraryBooks : undefined}
                   isSelectMode={isSelectMode}
                   isSelectAll={isSelectAll}
                   isSelectNone={isSelectNone}
@@ -2359,6 +2377,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
         />
       )}
       <ComicFolder onImport={handleImportComicFolder} />
+      {LEO_MINIMAL && !isSelectMode && <LeoNav />}
       <NowPlayingBar isSelectMode={isSelectMode} />
       <BookDetails
         book={showDetailsBook}

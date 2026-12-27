@@ -41,6 +41,8 @@ import { getFooterBarPosition } from './footerbar/position';
 import ProgressBar from './ProgressBar';
 import ReadingRuler from './ReadingRuler';
 import DoubleBorder from './DoubleBorder';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import PaperPage, { showsPaper } from '@/leo/PaperPage';
 
 // Built only once the first page is shown (useFirstPageShown), so their code loads then too:
 // evaluating it with the reader's own on an e-ink reader running QuickJS (Readest Lite) delayed
@@ -406,6 +408,9 @@ const BookCellInner: React.FC<BookCellProps> = ({
             cornerRadii={bottomCornerRadii}
             hidden={pageOverflowing}
           />
+        )}
+        {LEO_MINIMAL && showsPaper(viewSettings, isFixedLayout) && (
+          <PaperPage bookKey={bookKey} spread={columnCount > 1} topInset={gridInsets.top} />
         )}
       </div>
       {firstPageShown && (
