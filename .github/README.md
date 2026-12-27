@@ -63,10 +63,13 @@ Leo Reader là bản sửa đổi cá nhân của [Readest](https://github.com/r
 
 ## Cài đặt
 
-Cần máy Android 64-bit (arm64). Hiện chưa có bản trên Google Play.
+Cần Android 8 trở lên. Hiện chưa có bản trên Google Play.
+
+- `leo-reader-arm64`: hầu hết điện thoại và tablet.
+- `leo-reader-armv7`: máy chạy hệ 32-bit, như Amazon Fire HD 10 (2019).
 
 1. Đăng nhập GitHub, mở [danh sách bản build](https://github.com/ducanh09hy-pleo/readest/actions/workflows/android-apk.yml).
-2. Chọn lần chạy mới nhất có dấu xanh, kéo xuống mục **Artifacts** và tải `leo-reader-arm64`.
+2. Chọn lần chạy mới nhất có dấu xanh, kéo xuống mục **Artifacts** và tải đúng bản cho máy của bạn.
 3. Giải nén, mở file APK và cho phép cài từ nguồn này.
 
 Bản mới cài đè lên bản cũ, sách và cài đặt được giữ nguyên. GitHub chỉ giữ file build trong một thời gian; nếu đã hết hạn thì cần chạy lại workflow.
