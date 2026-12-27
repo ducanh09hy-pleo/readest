@@ -9,6 +9,8 @@ on:
   workflow_dispatch:
   push:
     branches: [leo-reader]
+    # Words and pictures about the app do not change the app.
+    paths-ignore: ['**.md', 'docs/**']
 
 permissions:
   contents: read
