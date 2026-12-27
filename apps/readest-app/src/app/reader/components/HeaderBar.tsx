@@ -43,6 +43,8 @@ import TranslationToggler from './TranslationToggler';
 import DuoBookModeToggler from './DuoBookModeToggler';
 import ViewMenu from './ViewMenu';
 import SyncInfoDialog from './SyncInfoDialog';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import LeoSettingsButton from '@/leo/LeoSettingsButton';
 
 interface HeaderBarProps {
   bookKey: string;
@@ -334,7 +336,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
             {showTools && <DuoBookModeToggler bookKey={bookKey} />}
             {/* Last in the scroller, so it sits beside the Quick Action
                 button: the two instant tools stay together (#8044). */}
-            {showTools && viewSettings?.showInstantDrawButton && (
+            {showTools && viewSettings?.showInstantDrawButton && !LEO_MINIMAL && (
               <Button
                 icon={<PiScribbleLoop size={iconSize18} />}
                 label={_('Instant {{action}}', { action: _('Draw') })}
@@ -344,7 +346,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
               />
             )}
           </div>
-          {showTools && enableAnnotationQuickActions && (
+          {showTools && enableAnnotationQuickActions && !LEO_MINIMAL && (
             <Dropdown
               label={
                 annotationQuickAction
@@ -406,7 +408,11 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
             </div>
 
             <div className='header-tools-end bg-base-100 z-20 ms-auto flex h-full min-w-max items-center gap-x-4 ps-2 max-[350px]:gap-x-2'>
-              <TranslationToggler bookKey={bookKey} />
+              {LEO_MINIMAL ? (
+                <LeoSettingsButton bookKey={bookKey} />
+              ) : (
+                <TranslationToggler bookKey={bookKey} />
+              )}
               <NotebookToggler bookKey={bookKey} />
               <Dropdown
                 label={_('View Options')}

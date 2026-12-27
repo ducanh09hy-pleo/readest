@@ -7,6 +7,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { navigateToLogin } from '@/utils/nav';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import { openDriveSettings } from '@/leo/openDriveSettings';
 import LibraryImportButton from './LibraryImportButton';
 
 interface LibraryEmptyStateProps {
@@ -44,7 +46,7 @@ const LibraryEmptyState: React.FC<LibraryEmptyStateProps> = ({ onImport }) => {
                 'underline underline-offset-4',
                 'focus-visible:text-base-content focus-visible:outline-hidden',
               )}
-              onClick={() => navigateToLogin(router)}
+              onClick={() => (LEO_MINIMAL ? openDriveSettings() : navigateToLogin(router))}
             >
               {_('Sign in to sync your library')}
             </button>

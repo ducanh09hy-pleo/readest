@@ -57,6 +57,9 @@ export const PREDEFINED_TEXTURES: BackgroundTexture[] = [
   { id: 'scrapbook', name: 'Scrapbook', url: '/images/scrapbook-texture.jpg', loaded: true },
   { id: 'leaves', name: 'Leaves', url: '/images/leaves-pattern.jpg', loaded: true },
   { id: 'moon', name: 'Moon Sky', url: '/images/moon-sky.jpg', loaded: true },
+  { id: 'leo-fibre', name: 'Do Paper', url: '/images/leo-fibre.png', loaded: true },
+  { id: 'leo-weave', name: 'Linen', url: '/images/leo-weave.png', loaded: true },
+  { id: 'leo-worn', name: 'Old Brown', url: '/images/leo-worn.png', loaded: true },
   { id: 'night-sky', name: 'Night Sky', url: '/images/night-sky.jpg', loaded: true },
 ];
 

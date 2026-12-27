@@ -11,6 +11,7 @@ import { NotebookTab } from '@/store/notebookStore';
 import { useReaderStore } from '@/store/readerStore';
 import { useSidebarStore } from '@/store/sidebarStore';
 import { getNotebookTabs } from './notebookTabs';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 interface NotebookTabNavigationProps {
   activeTab: NotebookTab;
@@ -48,6 +49,8 @@ const NotebookTabNavigation: React.FC<NotebookTabNavigationProps> = ({
     const Icon = tabInfo[tab].icon;
     return <Icon className='mx-auto' size={20} />;
   };
+
+  if (LEO_MINIMAL) return null;
 
   // Lines up with the footer bar's top rule on e-ink, as the sidebar's does.
   return (

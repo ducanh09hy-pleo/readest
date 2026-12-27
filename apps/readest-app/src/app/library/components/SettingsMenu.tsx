@@ -44,6 +44,8 @@ import MenuItem from '@/components/MenuItem';
 import Quota from '@/components/Quota';
 import Menu from '@/components/Menu';
 import { type AppLockDialogMode, useAppLockStore } from '@/store/appLockStore';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import { openDriveSettings } from '@/leo/openDriveSettings';
 
 interface SettingsMenuProps {
   onPullLibrary: (fullRefresh?: boolean, verbose?: boolean) => void;
@@ -319,7 +321,26 @@ const SettingsMenu: React.FC<SettingsMenuProps> = ({ onPullLibrary, setIsDropdow
       )}
       onCancel={() => setIsDropdownOpen?.(false)}
     >
-      {user ? (
+      {LEO_MINIMAL ? (
+        <>
+          {!syncStatus.needsSignIn && (
+            <MenuItem
+              label={syncStatus.label}
+              Icon={syncStatus.needsSignIn || syncStatus.failed ? MdSyncProblem : MdSync}
+              iconClassName={isSyncing || syncStatus.syncing ? 'animate-reverse-spin' : ''}
+              onClick={handleSyncLibrary}
+            />
+          )}
+          <MenuItem
+            label={_('Google Drive')}
+            Icon={MdCloudSync}
+            onClick={() => {
+              setIsDropdownOpen?.(false);
+              openDriveSettings();
+            }}
+          />
+        </>
+      ) : user ? (
         <MenuItem
           label={
             userDisplayName
@@ -453,7 +474,9 @@ const SettingsMenu: React.FC<SettingsMenuProps> = ({ onPullLibrary, setIsDropdow
         onClick={cycleThemeMode}
       />
       <MenuItem label={_('Reading Statistics')} Icon={PiChartBar} onClick={openReadingStats} />
-      <MenuItem label={_('Vocabulary')} Icon={PiCardsThree} onClick={openVocabulary} />
+      {!LEO_MINIMAL && (
+        <MenuItem label={_('Vocabulary')} Icon={PiCardsThree} onClick={openVocabulary} />
+      )}
       <MenuItem label={_('Settings')} Icon={PiGear} onClick={openSettingsDialog} />
       <hr aria-hidden='true' className='border-base-200 my-1' />
       <MenuItem label={_('Advanced Settings')}>

@@ -1,3 +1,4 @@
+import { LEO_MINIMAL } from '@/leo/minimal';
 import clsx from 'clsx';
 import dynamic from 'next/dynamic';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -121,7 +122,7 @@ const Notebook: React.FC = () => {
     const pinned = !isMobile && settings.globalReadSettings.isNotebookPinned;
     setNotebookPin(pinned);
     setNotebookVisible(pinned);
-    if (settings.globalReadSettings.notebookActiveTab) {
+    if (!LEO_MINIMAL && settings.globalReadSettings.notebookActiveTab) {
       setNotebookActiveTab(settings.globalReadSettings.notebookActiveTab);
     }
     // The settings store only hydrates the Notebook store when this panel mounts.

@@ -7,6 +7,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { eventDispatcher } from '@/utils/event';
 import MenuItem from '@/components/MenuItem';
 import Menu from '@/components/Menu';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 export interface ImportMenuProps {
   menuClassName?: string;
@@ -110,31 +111,37 @@ const ImportMenu: React.FC<ImportMenuProps> = ({
           onClick={handleImportPastedText}
         />
       )}
-      <hr aria-hidden='true' className='border-base-200 my-1' />
-      {onImportFromWebBrowser && (
-        <MenuItem
-          label={_('From Web Browser')}
-          Icon={<MdLanguage className='h-5 w-5' />}
-          onClick={handleImportFromWebBrowser}
-        />
+      {!LEO_MINIMAL && (
+        <>
+          <hr aria-hidden='true' className='border-base-200 my-1' />
+          {onImportFromWebBrowser && (
+            <MenuItem
+              label={_('From Web Browser')}
+              Icon={<MdLanguage className='h-5 w-5' />}
+              onClick={handleImportFromWebBrowser}
+            />
+          )}
+          {onImportBookFromNovelUrl && (
+            <MenuItem
+              label={_('From Web Novel')}
+              Icon={<MdMenuBook className='h-5 w-5' />}
+              onClick={handleImportFromNovelUrl}
+            />
+          )}
+          <MenuItem
+            label={_('From Feed URL')}
+            Icon={<MdRssFeed className='h-5 w-5' />}
+            onClick={handleOpenFeeds}
+          />
+          <MenuItem
+            label={
+              appService?.isOnlineCatalogsAccessible ? _('Online Library') : _('OPDS Catalogs')
+            }
+            Icon={<LuLibrary className='h-5 w-5' />}
+            onClick={handleOpenCatalogManager}
+          />
+        </>
       )}
-      {onImportBookFromNovelUrl && (
-        <MenuItem
-          label={_('From Web Novel')}
-          Icon={<MdMenuBook className='h-5 w-5' />}
-          onClick={handleImportFromNovelUrl}
-        />
-      )}
-      <MenuItem
-        label={_('From Feed URL')}
-        Icon={<MdRssFeed className='h-5 w-5' />}
-        onClick={handleOpenFeeds}
-      />
-      <MenuItem
-        label={appService?.isOnlineCatalogsAccessible ? _('Online Library') : _('OPDS Catalogs')}
-        Icon={<LuLibrary className='h-5 w-5' />}
-        onClick={handleOpenCatalogManager}
-      />
     </Menu>
   );
 };

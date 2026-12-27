@@ -44,6 +44,7 @@ import { canToggleFullScreen, toggleFullScreen } from '@/utils/window';
 import { setCoverSpread } from '@/utils/spread';
 import MenuItem from '@/components/MenuItem';
 import Menu from '@/components/Menu';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 interface ViewMenuProps {
   bookKey: string;
@@ -547,25 +548,29 @@ const ViewMenu: React.FC<ViewMenuProps> = ({
               )}
             </div>
 
-            <MenuItem
-              label={_('Separate Cover Page')}
-              Icon={keepCoverSpread ? MdCheck : undefined}
-              onClick={() => setKeepCoverSpread(!keepCoverSpread)}
-              disabled={isScrolledMode || shownSpreadMode === 'none'}
-            />
-            <MenuItem
-              label={_('Right-to-Left Pages')}
-              Icon={rtlSpread ? MdCheck : undefined}
-              onClick={() => setRtlSpread(!rtlSpread)}
-            />
-            <MenuItem
-              label={_('Lock Horizontal Panning')}
-              toggled={lockHorizontalPan}
-              onClick={toggleLockHorizontalPan}
-              // Horizontal scrolling reads along the x axis, so locking it there
-              // would strand the reader on one page.
-              disabled={isScrolledMode && scrolledDirection === 'horizontal'}
-            />
+            {!LEO_MINIMAL && (
+              <>
+                <MenuItem
+                  label={_('Separate Cover Page')}
+                  Icon={keepCoverSpread ? MdCheck : undefined}
+                  onClick={() => setKeepCoverSpread(!keepCoverSpread)}
+                  disabled={isScrolledMode || shownSpreadMode === 'none'}
+                />
+                <MenuItem
+                  label={_('Right-to-Left Pages')}
+                  Icon={rtlSpread ? MdCheck : undefined}
+                  onClick={() => setRtlSpread(!rtlSpread)}
+                />
+                <MenuItem
+                  label={_('Lock Horizontal Panning')}
+                  toggled={lockHorizontalPan}
+                  onClick={toggleLockHorizontalPan}
+                  // Horizontal scrolling reads along the x axis, so locking it there
+                  // would strand the reader on one page.
+                  disabled={isScrolledMode && scrolledDirection === 'horizontal'}
+                />
+              </>
+            )}
           </>
           <hr aria-hidden='true' className='border-base-300 my-1' />
         </>
@@ -580,14 +585,18 @@ const ViewMenu: React.FC<ViewMenuProps> = ({
         />
       )}
 
-      <MenuItem
-        label={_('Auto Scroll')}
-        shortcut='Shift+A'
-        Icon={viewState?.autoScrollEnabled ? MdCheck : undefined}
-        onClick={toggleAutoScroll}
-        // Paginated reflowable pages are wiped in (#7575).
-        disabled={!isScrolledMode && bookData.isFixedLayout}
-      />
+      {!LEO_MINIMAL && (
+        <>
+          <MenuItem
+            label={_('Auto Scroll')}
+            shortcut='Shift+A'
+            Icon={viewState?.autoScrollEnabled ? MdCheck : undefined}
+            onClick={toggleAutoScroll}
+            // Paginated reflowable pages are wiped in (#7575).
+            disabled={!isScrolledMode && bookData.isFixedLayout}
+          />
+        </>
+      )}
 
       {bookData.book?.format === 'PDF' && appService?.supportsCanvasContext2DFilter && (
         <MenuItem
@@ -599,7 +608,7 @@ const ViewMenu: React.FC<ViewMenuProps> = ({
 
       <hr aria-hidden='true' className='border-base-300 my-1' />
 
-      {bookData.isFixedLayout ? (
+      {LEO_MINIMAL ? null : bookData.isFixedLayout ? (
         <>
           {(bookData.book?.format === 'CBZ' || bookData.book?.format === 'PDF') &&
             !(isScrolledMode && scrolledDirection === 'horizontal') && (
@@ -710,11 +719,15 @@ const ViewMenu: React.FC<ViewMenuProps> = ({
         onClick={cycleThemeMode}
       />
       <MenuItem label={_('Reading Statistics')} Icon={PiChartBar} onClick={openReadingStats} />
-      <MenuItem label={_('Vocabulary')} Icon={PiCardsThree} onClick={openVocabulary} />
+      {!LEO_MINIMAL && (
+        <MenuItem label={_('Vocabulary')} Icon={PiCardsThree} onClick={openVocabulary} />
+      )}
       <MenuItem label={_('Settings')} Icon={PiGear} onClick={openSettingsDialog} />
       <hr aria-hidden='true' className='border-base-300 my-1' />
 
-      <MenuItem label={_('Share Book')} Icon={IoShareOutline} onClick={handleShare} />
+      {!LEO_MINIMAL && (
+        <MenuItem label={_('Share Book')} Icon={IoShareOutline} onClick={handleShare} />
+      )}
     </Menu>
   );
 };

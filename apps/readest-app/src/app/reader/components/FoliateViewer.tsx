@@ -157,6 +157,7 @@ import ImageContextMenu from './ImageContextMenu';
 import TableViewer from './TableViewer';
 import ExternalLinkConfirm from './ExternalLinkConfirm';
 import { getTTSMiniPlayerClearance } from '../utils/ttsMiniPlayerPosition';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 declare global {
   interface Window {
@@ -1347,8 +1348,9 @@ const FoliateViewer: React.FC<{
         if (config.zoomBox) view.renderer.zoomBox = config.zoomBox;
         view.renderer.setAttribute('scale-factor', viewSettings.zoomLevel);
         view.renderer.setAttribute('scroll-gap', getScrollGapAttr(viewSettings.webtoonMode));
-        view.renderer.toggleAttribute('lock-pan-x', !!viewSettings.lockHorizontalPan);
-        if (viewSettings.lockHorizontalPan && config.panX !== undefined) {
+        const lockPan = !LEO_MINIMAL && !!viewSettings.lockHorizontalPan;
+        view.renderer.toggleAttribute('lock-pan-x', lockPan);
+        if (lockPan && config.panX !== undefined) {
           view.renderer.panX = config.panX;
         }
       } else {

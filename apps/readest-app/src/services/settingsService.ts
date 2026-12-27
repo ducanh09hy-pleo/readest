@@ -30,6 +30,7 @@ import { DEFAULT_AI_SETTINGS } from './ai/constants';
 import { getTargetLang, isCJKEnv } from '@/utils/misc';
 import { safeLoadJSON, safeSaveJSON } from './persistence';
 import { ensureDeviceIdentity } from './deviceIdentity';
+import { LEO_MINIMAL, LEO_SETTINGS_VERSION, toLeoViewSettings } from '@/leo/minimal';
 
 export interface Context {
   fs: FileSystem;
@@ -203,7 +204,12 @@ export async function loadSettings(ctx: Context): Promise<SystemSettings> {
 
   let needsSave =
     !settings.kosync.deviceId || !settings.bookorbit.deviceId || !settings.replicaDeviceId;
-  if (needsSave) {
+  if (LEO_MINIMAL && settings.leoVersion !== LEO_SETTINGS_VERSION) {
+    settings.globalViewSettings = toLeoViewSettings(settings.globalViewSettings);
+    settings.leoVersion = LEO_SETTINGS_VERSION;
+    needsSave = true;
+  }
+  if (!settings.kosync.deviceId || !settings.bookorbit.deviceId || !settings.replicaDeviceId) {
     // A fresh install still shares the nested defaults.
     settings.kosync = { ...settings.kosync, deviceId: settings.kosync.deviceId || uuidv4() };
     settings.bookorbit = {

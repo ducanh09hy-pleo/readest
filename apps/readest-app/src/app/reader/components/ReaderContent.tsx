@@ -66,7 +66,7 @@ import NotebookTransitionAlert from './notebook/NotebookTransitionAlert';
 import OpeningCover from './OpeningCover';
 
 // Loaded when it opens: it brings the AI providers, highlight.js and the Notion export with it.
-const SettingsDialog = dynamic(() => import('@/components/settings/SettingsDialog'), {
+const SettingsDialog = dynamic(() => import('@/leo/SettingsEntry'), {
   ssr: false,
 });
 

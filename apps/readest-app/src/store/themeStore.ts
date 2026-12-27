@@ -29,6 +29,7 @@ import { SystemSettings } from '@/types/settings';
 import type { DuoFoldState } from '@/utils/bridge';
 import { Insets } from '@/types/misc';
 import { RecordedScreenInsets, RecordedScreenInsetsBySize } from '@/utils/insets';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 declare global {
   interface Window {
@@ -147,7 +148,11 @@ const getInitialThemeMode = (): ThemeMode => {
 
 const getInitialThemeColor = (): string => {
   if (typeof window !== 'undefined' && localStorage) {
-    return localStorage.getItem('themeColor') || getDefaultThemeColor();
+    const stored = localStorage.getItem('themeColor');
+    // A theme from before Leo's nine has no tile in the panel.
+    if (LEO_MINIMAL && stored !== 'contrast' && !stored?.startsWith('leo-'))
+      return getDefaultThemeColor();
+    return stored || getDefaultThemeColor();
   }
   return 'default';
 };

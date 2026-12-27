@@ -7,15 +7,11 @@ import { md5Fingerprint } from '@/utils/md5';
 export type FontFormat = 'ttf' | 'otf' | 'woff' | 'woff2';
 
 const basicGoogleFonts = [
-  { family: 'Bitter', weights: 'ital,wght@0,100..900;1,100..900' },
   { family: 'Fira Code', weights: 'wght@300..700' },
-  { family: 'Literata', weights: 'ital,opsz,wght@0,7..72,200..900;1,7..72,200..900' },
-  { family: 'Merriweather', weights: 'ital,opsz,wght@0,18..144,300..900;1,18..144,300..900' },
   { family: 'Noto Sans', weights: 'ital,wght@0,100..900;1,100..900' },
   { family: 'Open Sans', weights: 'ital,wght@0,300..800;1,300..800' },
   { family: 'Roboto', weights: 'ital,wght@0,100..900;1,100..900' },
   { family: 'Roboto Slab', weights: 'ital,wght@0,100..900;1,100..900' },
-  { family: 'Vollkorn', weights: 'ital,wght@0,400..900;1,400..900' },
   { family: 'PT Sans', weights: 'ital,wght@0,400;0,700;1,400;1,700' },
   { family: 'PT Serif', weights: 'ital,wght@0,400;0,700;1,400;1,700' },
   { family: 'PT Mono', weights: '' },
@@ -28,7 +24,9 @@ const cjkGoogleFonts = [
   { family: 'Noto Serif JP', weights: '' },
 ];
 
+// Leo Reader's fonts ship with the app, so they work offline.
 const getAdditionalBasicFontLinks = () => `
+  <link rel="stylesheet" href="${window.location.origin}/fonts/leo/fonts.css" crossorigin="anonymous">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${basicGoogleFonts
     .map(
       ({ family, weights }) =>

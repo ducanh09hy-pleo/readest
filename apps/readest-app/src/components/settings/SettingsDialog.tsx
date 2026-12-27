@@ -33,6 +33,7 @@ import {
   stepBackSettingsSubPage,
   trackSettingsScroll,
 } from './settingsSubPageBack';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 export type SettingsPanelType =
   | 'Font'
@@ -447,29 +448,33 @@ const SettingsDialog: React.FC<{ bookKey: string }> = ({ bookKey }) => {
 
   const windowControls = (
     <div className='flex h-full items-center justify-end gap-x-2'>
-      <button
-        onClick={handleOpenCommandPalette}
-        aria-label={_('Search Settings')}
-        title={`${_('Search Settings')} (${getCommandPaletteShortcut()})`}
-        className='btn btn-ghost flex h-8 min-h-8 w-8 items-center justify-center p-0'
-      >
-        <FiSearch />
-      </button>
-      <Dropdown
-        label={_('Settings Menu')}
-        className='dropdown-bottom dropdown-end'
-        buttonClassName='btn btn-ghost h-8 min-h-8 w-8 p-0 flex items-center justify-center'
-        toggleButton={<PiDotsThreeVerticalBold />}
-      >
-        <DialogMenu
-          bookKey={bookKey}
-          activePanel={activePanel}
-          onReset={handleResetCurrentPanel}
-          resetLabel={
-            currentPanel ? _('Reset {{settings}}', { settings: currentPanel.label }) : undefined
-          }
-        />
-      </Dropdown>
+      {!LEO_MINIMAL && (
+        <button
+          onClick={handleOpenCommandPalette}
+          aria-label={_('Search Settings')}
+          title={`${_('Search Settings')} (${getCommandPaletteShortcut()})`}
+          className='btn btn-ghost flex h-8 min-h-8 w-8 items-center justify-center p-0'
+        >
+          <FiSearch />
+        </button>
+      )}
+      {!LEO_MINIMAL && (
+        <Dropdown
+          label={_('Settings Menu')}
+          className='dropdown-bottom dropdown-end'
+          buttonClassName='btn btn-ghost h-8 min-h-8 w-8 p-0 flex items-center justify-center'
+          toggleButton={<PiDotsThreeVerticalBold />}
+        >
+          <DialogMenu
+            bookKey={bookKey}
+            activePanel={activePanel}
+            onReset={handleResetCurrentPanel}
+            resetLabel={
+              currentPanel ? _('Reset {{settings}}', { settings: currentPanel.label }) : undefined
+            }
+          />
+        </Dropdown>
+      )}
       <button
         onClick={handleClose}
         aria-label={_('Close')}
@@ -535,7 +540,8 @@ const SettingsDialog: React.FC<{ bookKey: string }> = ({ bookKey }) => {
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
               {tabConfig
-                .filter((t) => !t.disabled)
+
+                .filter((t) => !t.disabled && (!LEO_MINIMAL || t.tab === activePanel))
                 .map(({ tab, icon: Icon, label }) => (
                   <button
                     key={tab}

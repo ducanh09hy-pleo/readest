@@ -96,6 +96,7 @@ import AIServices from './AIServices';
 import AIServicesRow from './AIServicesRow';
 import SubPageHeader from './SubPageHeader';
 import { BoxedList, NavigationRow, SectionTitle, SettingLabel, Tips } from './primitives';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 type SubPage =
   | 'kosync'
@@ -140,7 +141,8 @@ const IntegrationsPanel: React.FC = () => {
   const router = useAppRouter();
   const { envConfig, appService } = useEnv();
   const { user } = useAuth();
-  const { settings, requestedSubPage, setRequestedSubPage } = useSettingsStore();
+  const { settings, requestedSubPage, setRequestedSubPage, setSettingsDialogOpen } =
+    useSettingsStore();
   const opdsCatalogs = useCustomOPDSStore((s) => s.catalogs);
   const opdsCount = opdsCatalogs.filter((c) => !c.deletedAt).length;
   const absServers = useABSServerStore((s) => s.servers);
@@ -347,7 +349,8 @@ const IntegrationsPanel: React.FC = () => {
           description={_(
             'Sync your library, reading progress, and highlights with your Google Drive.',
           )}
-          onBack={() => setSubPage(null)}
+          // Leo opens this page by itself, so back leaves Settings.
+          onBack={() => (LEO_MINIMAL ? setSettingsDialogOpen(false) : setSubPage(null))}
         />
         <GoogleDriveForm />
         {settings.googleDrive?.enabled && (

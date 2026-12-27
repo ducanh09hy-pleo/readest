@@ -160,6 +160,7 @@ import {
   parseReadEraBackup,
 } from '@/utils/readera';
 import { convertReadEraDocToBookNotes } from '@/services/annotation/providers/readera';
+import { LEO_MINIMAL, LEO_TOOLBAR_ITEMS } from '@/leo/minimal';
 
 // Loaded when it opens: it brings the export templates (nunjucks) and the Notion client with it.
 const ExportMarkdownDialog = dynamic(() => import('./ExportMarkdownDialog'), { ssr: false });
@@ -467,13 +468,14 @@ const Annotator: React.FC<{ bookKey: string; contentInsets: Insets; gridInsets?:
   const annotPopupMaxWidth = Math.min(useResponsiveSize(300), maxWidth);
   const annotPopupToolSize = useResponsiveSize(44);
   const annotPopupSeparatorSize = useResponsiveSize(12);
+  const toolbarItems = LEO_MINIMAL ? LEO_TOOLBAR_ITEMS : viewSettings.annotationToolbarItems;
   const toolbarToolTypes = getToolbarToolTypes(
-    viewSettings.annotationToolbarItems,
+    toolbarItems,
     canShare,
     isSystemDictionarySupported(),
   );
   const toolbarGroupStarts = getToolbarGroupStarts(
-    viewSettings.annotationToolbarItems,
+    toolbarItems,
     canShare,
     isSystemDictionarySupported(),
   );

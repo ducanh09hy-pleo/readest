@@ -1,4 +1,6 @@
 import tinycolor from 'tinycolor2';
+// Relative: Tailwind loads this file outside the bundler, without the @ alias.
+import { LEO_MINIMAL } from '../leo/minimal';
 
 export type BaseColor = {
   bg: string;
@@ -227,11 +229,83 @@ export const themes: Theme[] = [
     { fg: '#423126', bg: '#fff7f0', primary: '#fe6b64' },
     { fg: '#f6e1d7', bg: '#3c2b25', primary: '#ff9c94' },
   ),
+  theme(
+    'leo-white',
+    _('White'),
+    { fg: '#1c1c1c', bg: '#ffffff', primary: '#0f6b5c' },
+    { fg: '#d6d6d6', bg: '#000000', primary: '#5fc4b1' },
+  ),
+  theme(
+    'leo-ivory',
+    _('Ivory'),
+    { fg: '#2e2a22', bg: '#f6f1e3', primary: '#0f6b5c' },
+    { fg: '#d9d1bf', bg: '#1e1b15', primary: '#5fc4b1' },
+  ),
+  theme(
+    'leo-mist',
+    _('Mist'),
+    { fg: '#22303a', bg: '#e3ebef', primary: '#0f6b5c' },
+    { fg: '#c3d0d9', bg: '#141c22', primary: '#5fc4b1' },
+  ),
+  theme(
+    'leo-moss',
+    _('Moss'),
+    { fg: '#25301f', bg: '#e1e9d9', primary: '#0f6b5c' },
+    { fg: '#c7d3be', bg: '#161c13', primary: '#5fc4b1' },
+  ),
+  theme(
+    'leo-lotus',
+    _('Lotus'),
+    { fg: '#3a2427', bg: '#f8e6e8', primary: '#0f6b5c' },
+    { fg: '#e0cacd', bg: '#22181a', primary: '#5fc4b1' },
+  ),
+  theme(
+    'leo-ink',
+    _('Ink'),
+    { fg: '#1e2138', bg: '#dfe1ee', primary: '#0f6b5c' },
+    { fg: '#c9cce4', bg: '#121422', primary: '#5fc4b1' },
+  ),
+  theme(
+    'leo-dopaper',
+    _('Do Paper'),
+    { fg: '#33291a', bg: '#efe4cc', primary: '#0f6b5c' },
+    { fg: '#ddcfb2', bg: '#231d12', primary: '#5fc4b1' },
+  ),
+  theme(
+    'leo-linen',
+    _('Linen'),
+    { fg: '#2b2a27', bg: '#ebe8e1', primary: '#0f6b5c' },
+    { fg: '#d3d0c8', bg: '#1d1c1a', primary: '#5fc4b1' },
+  ),
+  theme(
+    'leo-oldbrown',
+    _('Old Brown'),
+    { fg: '#3b2a15', bg: '#e2cfae', primary: '#0f6b5c' },
+    { fg: '#e0c79c', bg: '#2a1f10', primary: '#5fc4b1' },
+  ),
 ];
+
+// The themes Leo Reader offers. The ones above it stay defined, so a book or
+// device that still names one keeps its colors.
+export const LEO_THEME_TEXTURES: Record<string, string> = {
+  'leo-white': 'none',
+  'leo-ivory': 'none',
+  'leo-mist': 'none',
+  'leo-moss': 'none',
+  'leo-lotus': 'none',
+  'leo-ink': 'none',
+  'leo-dopaper': 'leo-fibre',
+  'leo-linen': 'leo-weave',
+  'leo-oldbrown': 'leo-worn',
+};
 
 // The reader theme until one is picked: Contrast on e-ink devices.
 export const getDefaultThemeColor = () =>
-  typeof window !== 'undefined' && window.__READEST_IS_EINK ? 'contrast' : 'default';
+  typeof window !== 'undefined' && window.__READEST_IS_EINK
+    ? 'contrast'
+    : LEO_MINIMAL
+      ? 'leo-ivory'
+      : 'default';
 
 const themeBlock = (name: string, palette: Palette, scheme: ColorScheme): string => {
   const declarations = Object.entries(themeVariables(palette, scheme))

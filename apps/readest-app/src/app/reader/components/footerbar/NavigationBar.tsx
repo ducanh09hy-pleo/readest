@@ -14,6 +14,8 @@ import { useResponsiveSize } from '@/hooks/useResponsiveSize';
 import Button from '@/components/Button';
 import { Insets } from '@/types/misc';
 import { ANDROID_BOTTOM_INSET } from './utils';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import { openLeoSettings } from '@/leo/openSettings';
 
 interface NavigationBarProps {
   bookKey: string;
@@ -67,11 +69,13 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({
           onClick={() => onSetActionTab('toc')}
         />
       )}
-      <Button
-        label={_('Color')}
-        icon={<ColorIcon className={clsx(actionTab === 'color' && 'text-blue-500')} />}
-        onClick={() => onSetActionTab('color')}
-      />
+      {!LEO_MINIMAL && (
+        <Button
+          label={_('Color')}
+          icon={<ColorIcon className={clsx(actionTab === 'color' && 'text-blue-500')} />}
+          onClick={() => onSetActionTab('color')}
+        />
+      )}
       <Button
         label={_('Reading Progress')}
         icon={<SliderIcon className={clsx(actionTab === 'progress' && 'text-blue-500')} />}
@@ -82,7 +86,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({
         icon={
           <FontIcon size={fontIconSize} className={clsx(actionTab === 'font' && 'text-blue-500')} />
         }
-        onClick={() => onSetActionTab('font')}
+        onClick={() => (LEO_MINIMAL ? openLeoSettings(bookKey) : onSetActionTab('font'))}
       />
       <Button
         label={_('Speak')}

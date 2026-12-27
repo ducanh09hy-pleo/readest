@@ -583,6 +583,8 @@ export interface HardwarePageTurnerSettings {
 }
 
 export interface SystemSettings {
+  /** The Leo Reader migration these settings have been through. */
+  leoVersion?: number;
   version: number;
   migrationVersion: number;
   localBooksDir: string;

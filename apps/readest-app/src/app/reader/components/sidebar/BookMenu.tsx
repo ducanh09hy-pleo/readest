@@ -23,6 +23,7 @@ import useBooksManager from '../../hooks/useBooksManager';
 import { openBookDetails } from '../../utils/bookDetails';
 import MenuItem from '@/components/MenuItem';
 import Menu from '@/components/Menu';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 interface BookMenuProps {
   menuClassName?: string;
@@ -388,12 +389,16 @@ const BookMenu: React.FC<BookMenuProps> = ({
         </MenuItem>
       )}
       <hr aria-hidden='true' className='border-base-200 my-1' />
-      <MenuItem label={_('Proofread')} onClick={showProofreadRulesWindow} />
-      {showPairAudiobook && (
-        <MenuItem
-          label={bookConfig?.audiobook ? _('Manage Audiobook') : _('Pair Audiobook')}
-          onClick={handleManageAudiobook}
-        />
+      {!LEO_MINIMAL && (
+        <>
+          <MenuItem label={_('Proofread')} onClick={showProofreadRulesWindow} />
+          {showPairAudiobook && (
+            <MenuItem
+              label={bookConfig?.audiobook ? _('Manage Audiobook') : _('Pair Audiobook')}
+              onClick={handleManageAudiobook}
+            />
+          )}
+        </>
       )}
       <hr aria-hidden='true' className='border-base-200 my-1' />
       <MenuItem label={_('Export Annotations')} onClick={handleExportAnnotations} />
