@@ -498,7 +498,9 @@ const SettingsMenu: React.FC<SettingsMenuProps> = ({
           />
         </>
       )}
-      <MenuItem label={_('Reading Statistics')} Icon={PiChartBar} onClick={openReadingStats} />
+      {!LEO_MINIMAL && (
+        <MenuItem label={_('Reading Statistics')} Icon={PiChartBar} onClick={openReadingStats} />
+      )}
       {!LEO_MINIMAL && (
         <MenuItem label={_('Vocabulary')} Icon={PiCardsThree} onClick={openVocabulary} />
       )}

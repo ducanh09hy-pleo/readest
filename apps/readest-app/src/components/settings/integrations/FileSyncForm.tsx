@@ -21,6 +21,8 @@ import {
 import type { KOSyncStrategy } from '@/types/settings';
 import { BoxedList, SettingsRow, SettingsSelect, SettingsSwitchRow } from '../primitives';
 import { recordLibraryPass, recordLibraryPassFailure } from '@/services/sync/file/runLibrarySync';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import { syncLeoSettings } from '@/leo/settingsSync';
 
 /** The settings fields the shared sync controls read/write (WebDAV + Drive share these). */
 export interface FileSyncFormSettings {
@@ -173,6 +175,11 @@ const FileSyncForm: React.FC<FileSyncFormProps> = ({
       if (stored.syncFonts !== false) {
         await syncFonts(envConfig, provider, strategy).catch((e) =>
           console.warn('[cloudSync] font sync failed', kind, e),
+        );
+      }
+      if (LEO_MINIMAL) {
+        await syncLeoSettings(envConfig, provider, strategy).catch((e) =>
+          console.warn('[cloudSync] settings sync failed', kind, e),
         );
       }
       const failure = formatSyncFailure(result, _);

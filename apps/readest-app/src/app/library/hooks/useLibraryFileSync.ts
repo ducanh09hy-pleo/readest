@@ -7,6 +7,8 @@ import { useLibraryStore } from '@/store/libraryStore';
 import { debounce } from '@/utils/debounce';
 import { getActiveFileSyncBackends } from '@/services/sync/cloudSyncProvider';
 import { runFileLibrarySyncPass } from '@/services/sync/file/runLibrarySync';
+import { useThemeStore } from '@/store/themeStore';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 /**
  * Library-scoped auto-sync for every enabled third-party cloud backend (#5062) —
@@ -37,6 +39,11 @@ export const useLibraryFileSync = () => {
   const settings = useSettingsStore((s) => s.settings);
   const customFonts = useSettingsStore((s) => s.settings?.customFonts);
   const library = useLibraryStore((s) => s.library);
+  // Leo Reader: a new font or theme goes to the other devices too.
+  const look = useSettingsStore((s) => (LEO_MINIMAL ? s.settings?.globalViewSettings : null));
+  const theme = useThemeStore((s) =>
+    LEO_MINIMAL ? `${s.readerThemeColor} ${s.readerThemeMode}` : null,
+  );
   const libraryLoaded = useLibraryStore((s) => s.libraryLoaded);
   const { userProfilePlan } = useQuotaStats();
 
@@ -59,5 +66,5 @@ export const useLibraryFileSync = () => {
   useEffect(() => {
     if (!hasBackends || !libraryLoaded) return;
     debouncedSync();
-  }, [library, customFonts, libraryLoaded, hasBackends, debouncedSync]);
+  }, [library, customFonts, look, theme, libraryLoaded, hasBackends, debouncedSync]);
 };

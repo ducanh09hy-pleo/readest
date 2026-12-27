@@ -21,6 +21,7 @@ import { getMaxInlineSize } from '@/utils/config';
 import { eventDispatcher } from '@/utils/event';
 import { getStyles } from '@/utils/style';
 import { openDriveSettings } from './openDriveSettings';
+import { PAGE_HEADER_PX, PAPER_SIZE } from './look';
 
 const BOOK_FONT = '';
 const FONTS = [
@@ -41,8 +42,6 @@ const FONTS = [
   'Monaspace Xenon',
 ];
 const SLIDER_SAVE_DELAY_MS = 120;
-const PAGE_HEADER_PX = 44;
-const PAPER_SIZE = '320px';
 const PHOTO_OPACITY = 0.3;
 const BEFORE_EINK_KEY = 'leoBeforeEink';
 

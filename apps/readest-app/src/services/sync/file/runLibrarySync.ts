@@ -30,6 +30,8 @@ import {
 import { createAppLocalStore } from '@/services/sync/file/appLocalStore';
 import { FileSyncEngine, type SyncLibraryResult } from '@/services/sync/file/engine';
 import { downloadFont, syncFonts } from '@/services/sync/file/fonts';
+import { LEO_MINIMAL } from '@/leo/minimal';
+import { syncLeoSettings } from '@/leo/settingsSync';
 
 /**
  * Whether a backend's transport can work at all right now. Web Google Drive
@@ -154,6 +156,14 @@ const syncOneBackend = async (
       if (provider) await syncFonts(envConfig, provider, strategy);
     } catch (e) {
       console.warn('[cloudSync] font sync failed', kind, e);
+    }
+  }
+  if (LEO_MINIMAL) {
+    try {
+      const provider = await createFileSyncProvider(kind, useSettingsStore.getState().settings);
+      if (provider) await syncLeoSettings(envConfig, provider, strategy);
+    } catch (e) {
+      console.warn('[cloudSync] settings sync failed', kind, e);
     }
   }
   if (!result.failures && !result.indexPushFailed) {

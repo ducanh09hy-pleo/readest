@@ -41,6 +41,7 @@ import BookStatsSection from '@/components/stats/BookStatsSection';
 import Dropdown from '../Dropdown';
 import MenuItem from '../MenuItem';
 import { getBookAuthors } from '@/app/library/utils/libraryUtils';
+import { LEO_MINIMAL } from '@/leo/minimal';
 
 /** A chip value whose click opens the library's group of it. */
 export type MetadataValueType = 'tag' | 'subject' | 'author';
@@ -544,7 +545,7 @@ const BookDetailView: React.FC<BookDetailViewProps> = ({
             </div>
           )}
         </div>
-        <BookStatsSection book={book} />
+        {!LEO_MINIMAL && <BookStatsSection book={book} />}
         <div className='metadata-description'>
           <button
             className={clsx(

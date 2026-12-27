@@ -1,3 +1,4 @@
+import type { LeoSyncEntries } from '@/leo/settingsSync';
 import type { InkTool } from '@/services/handwriting/model';
 import type { BookshelfState } from './bookshelf';
 import { CustomTheme } from '@/styles/themes';
@@ -585,6 +586,8 @@ export interface HardwarePageTurnerSettings {
 export interface SystemSettings {
   /** The Leo Reader migration these settings have been through. */
   leoVersion?: number;
+  /** The look last shared with the other devices (see leo/settingsSync). */
+  leoSync?: LeoSyncEntries;
   version: number;
   migrationVersion: number;
   localBooksDir: string;

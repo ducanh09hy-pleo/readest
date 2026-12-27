@@ -5,7 +5,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { getAppVersion } from '@/utils/version';
 
 /** Leo's own version; raise it with each build worth telling apart. */
-const LEO_VERSION = '0.5.0';
+const LEO_VERSION = '0.6.0';
 const SOURCE_URL = 'https://github.com/ducanh09hy-pleo/readest';
 const PRIVACY_URL = 'https://ducanh09hy-pleo.github.io/readest/privacy.html';
 const UPSTREAM_URL = 'https://github.com/readest/readest';
