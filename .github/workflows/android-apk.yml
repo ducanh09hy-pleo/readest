@@ -3,8 +3,6 @@
 #
 # Secrets (Settings > Secrets and variables > Actions):
 #   ANDROID_KEY_BASE64, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-# Variable, once Drive is set up:
-#   GOOGLE_CLIENT_ID (<id>.apps.googleusercontent.com)
 name: Android APK
 
 on:
@@ -71,15 +69,6 @@ jobs:
           pnpm tauri android init
           pnpm tauri icon ../../data/icons/readest-book.png
           git checkout .
-
-      - name: use this fork's Google client
-        if: vars.GOOGLE_CLIENT_ID != ''
-        working-directory: apps/readest-app
-        env:
-          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
-        run: |
-          node scripts/set-google-client.mjs "$GOOGLE_CLIENT_ID"
-          echo "NEXT_PUBLIC_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID" >> .env.local
 
       - name: set up signing
         working-directory: apps/readest-app/src-tauri/gen/android
