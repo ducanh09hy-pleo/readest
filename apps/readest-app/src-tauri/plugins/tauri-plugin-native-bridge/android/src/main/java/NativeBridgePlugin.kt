@@ -435,6 +435,7 @@ class NativeBridgePlugin(private val activity: Activity): Plugin(activity) {
         private const val REQUEST_MANAGE_STORAGE = 1001
         private const val FOLDER_PICKER_REQUEST_CODE = 1002
         private const val FILE_PICKER_REQUEST_CODE = 1003
+        private const val CHROME_PACKAGE = "com.android.chrome"
         var pendingInvoke: Invoke? = null
         private var pendingAuthCallbackTarget: OAuthCallbackTarget? = null
         var pendingFolderPickerInvoke: Invoke? = null
@@ -521,7 +522,9 @@ class NativeBridgePlugin(private val activity: Activity): Plugin(activity) {
     // Tauri declares Plugin.onResume but never registers the observer that calls it.
     private val lifecycleCallbacks = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityResumed(resumed: Activity) {
-            if (resumed === activity) releaseBrightnessOverride()
+            if (resumed !== activity) return
+            releaseBrightnessOverride()
+            rejectAbandonedSignIn()
         }
 
         override fun onActivityCreated(a: Activity, b: Bundle?) {}
@@ -530,6 +533,19 @@ class NativeBridgePlugin(private val activity: Activity): Plugin(activity) {
         override fun onActivityStopped(a: Activity) {}
         override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
         override fun onActivityDestroyed(a: Activity) {}
+    }
+
+    // A redirect reaches onNewIntent before the resume. Coming back without one
+    // means the sign-in page was closed, so let the caller offer it again.
+    private fun rejectAbandonedSignIn() {
+        val abandoned = pendingInvoke ?: return
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (pendingInvoke === abandoned) {
+                pendingInvoke = null
+                pendingAuthCallbackTarget = null
+                abandoned.reject("Sign-in was closed before it finished")
+            }
+        }, 1500)
     }
 
     // The system owns brightness across a background trip: drop our window
@@ -711,6 +727,11 @@ class NativeBridgePlugin(private val activity: Activity): Plugin(activity) {
 
         val customTabsIntent = CustomTabsIntent.Builder().build()
         customTabsIntent.intent.flags = Intent.FLAG_ACTIVITY_NO_HISTORY
+        // Some default browsers, Brave among them, can block the redirect back
+        // into the app. Use Chrome when it is installed and enabled.
+        if (activity.packageManager.getLaunchIntentForPackage(CHROME_PACKAGE) != null) {
+            customTabsIntent.intent.setPackage(CHROME_PACKAGE)
+        }
 
         Log.d("NativeBridgePlugin", "Launching OAuth URL: ${args.authUrl}")
         pendingInvoke = invoke

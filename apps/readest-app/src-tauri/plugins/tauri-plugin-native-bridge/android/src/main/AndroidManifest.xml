@@ -16,6 +16,8 @@
         <package android:name="com.ichi2.anki" />
         <!-- HyperOS's pen engine (HyperOsPenEngine, #7875). -->
         <package android:name="com.xiaomi.touchservice" />
+        <!-- Preferred for sign-in pages (auth_with_custom_tab). -->
+        <package android:name="com.android.chrome" />
     </queries>
 
     <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
